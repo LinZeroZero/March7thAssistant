@@ -908,23 +908,30 @@ class CurrencyWars:
             log.warning("敌人难度暂未识别，无法确认投资大师 A6-1，沿用当前职级")
             self.bond_rank_ready = True
             return frame
-        for _ in range(72):
-            tier = frame.rank_tier
-            if tier is None:
-                raise CurrencyWarsReadTimeout("职级页未识别到当前职级")
-            if tier > bond.MASTER_RANK:
-                frame = self._bond_rank_step(frame, ui.RANK_STEP_DOWN, rank_page)
-                continue
-            if tier < bond.MASTER_RANK:
-                frame = self._bond_rank_step(frame, ui.RANK_STEP_UP, rank_page)
-                continue
-            probe = self._bond_rank_step(frame, ui.RANK_STEP_DOWN, rank_page)
-            if getattr(probe, "rank_tier", None) == bond.MASTER_RANK - 1:
-                frame = self._bond_rank_step(probe, ui.RANK_STEP_UP, rank_page)
-                self.bond_rank_ready = True
-                log.info(f"羁绊链路已选择「投资大师 A6-1」（敌人难度 {getattr(frame, 'enemy_rank', None)}）")
-                return frame
-            frame = probe
+        try:
+            for _ in range(72):
+                tier = frame.rank_tier
+                if tier is None:
+                    raise CurrencyWarsReadTimeout("职级页未识别到当前职级")
+                if tier > bond.MASTER_RANK:
+                    frame = self._bond_rank_step(frame, ui.RANK_STEP_DOWN, rank_page)
+                    continue
+                if tier < bond.MASTER_RANK:
+                    frame = self._bond_rank_step(frame, ui.RANK_STEP_UP, rank_page)
+                    continue
+                probe = self._bond_rank_step(frame, ui.RANK_STEP_DOWN, rank_page)
+                if getattr(probe, "rank_tier", None) == bond.MASTER_RANK - 1:
+                    frame = self._bond_rank_step(probe, ui.RANK_STEP_UP, rank_page)
+                    self.bond_rank_ready = True
+                    log.info(f"羁绊链路已选择「投资大师 A6-1」（敌人难度 {getattr(frame, 'enemy_rank', None)}）")
+                    return frame
+                frame = probe
+        except CurrencyWarsRecoverable as error:
+            # 职级页调整失败不阻断任务：沿用当前职级继续（投资大师及以上同样满足任务要求）。
+            log.warning(f"职级页自动调整到投资大师 A6-1 未完成，沿用当前职级：{error}")
+            self.bond_rank_ready = True
+            latest = self.frame or frame
+            return latest
         raise CurrencyWarsReadTimeout("未确认投资大师 A6-1 职级")
 
     def _select_rank(self, frame, difficulty=None):
@@ -1462,6 +1469,8 @@ class CurrencyWars:
                 if frame.page == Page.RANK and (resume or frame.rank_mode not in (None, self.mode)):
                     frame = self._go_back(frame, Page.MODES)
                 return self._launch(frame, resume)
+            except bond.CampaignStopped:
+                raise
             except CurrencyWarsTerminalError:
                 raise
             except Exception as error:
@@ -7327,8 +7336,10 @@ class CurrencyWars:
                 capacity=options["capacity"],
                 max_attempts=options["max_attempts"],
             )
+        except CurrencyWarsTerminalError:
+            raise
         except (OSError, ValueError, RuntimeError) as error:
-            raise CurrencyWarsError(f"羁绊链路数据或进度无法读取：{error}") from error
+            raise CurrencyWarsUnavailable(f"羁绊链路数据或配置错误，已停止：{error}") from error
         self.bond_chain = campaign
         log.info(campaign.describe_progress())
         target = campaign.select(None)
@@ -7344,9 +7355,12 @@ class CurrencyWars:
 
     def _bond_chain_apply(self, target):
         """把目标换成当前阵容，并只在本局临时放行需要的特殊角色。"""
-        lineup = bond.build_lineup(self.bond_chain.data, target, capacity=self.bond_chain.capacity)
+        try:
+            lineup = bond.build_lineup(self.bond_chain.data, target, capacity=self.bond_chain.capacity)
+        except (OSError, ValueError, RuntimeError) as error:
+            raise CurrencyWarsUnavailable(f"羁绊链路目标无法构造阵容：{target.label}（{error}）") from error
         if lineup is None:
-            raise CurrencyWarsError(f"羁绊链路目标无法构造阵容：{target.label}")
+            raise CurrencyWarsUnavailable(f"羁绊链路目标无法构造阵容：{target.label}")
         if self.bond_restore_specials is not None:
             self.bond_restore_specials()
             self.bond_restore_specials = None

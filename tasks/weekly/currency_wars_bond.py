@@ -376,7 +376,7 @@ class Campaign:
                             and self.progress.attempts.get(task.key, 0) < self.max_attempts})
             if needs:
                 return ("剩余任务需要上阵开拓者（" + "、".join(needs) + "），"
-                        "请先在设置里填写开拓者显示名（currencywars_bond_chain_trailblazer_name 或开拓者名称）")
+                        "请在 userdata/config.yaml 填写 currencywars_bond_chain_trailblazer_name（或 currencywars_remembrance_trailblazer_name）")
         master = [task for task in remaining if task.master]
         normal = [task for task in remaining if not task.master]
         if normal:
@@ -765,6 +765,7 @@ def build_lineup(data: BondData, target: Target, *, capacity: int = CAPACITY):
         str(emblem["name"]) for emblem in data.emblems
         if int(emblem.get("traitId", 0)) in target.traits
     )
+    final_supports = tuple(name for name in supports if name not in dropped_supports)
     return strategy.Lineup(
         cores=(core,),
         front=tuple(front),
@@ -781,7 +782,7 @@ def build_lineup(data: BondData, target: Target, *, capacity: int = CAPACITY):
         settle_with=(),
         combo=frozenset(members),
         combo_goal=len(members),
-        key_supports=tuple(supports),
+        key_supports=final_supports,
         emblems=emblems,
         dancers=(),
         guide_front=frozenset(),
