@@ -880,7 +880,12 @@ class CurrencyWars:
         if getattr(frame, "rank_tier", None) == bond.MASTER_RANK and self.bond_rank_ready:
             return frame
         if not rank_page(frame):
-            frame = self._expect(rank_page, 8, "未确认同模式的职级页")
+            try:
+                frame = self._expect(rank_page, 8, "未确认同模式的职级页")
+            except CurrencyWarsRecoverable as error:
+                log.warning(f"未确认职级页，羁绊链路沿用当前职级：{error}")
+                self.bond_rank_ready = True
+                return self.frame or frame
         if frame.find("返回最高职级", area=ui.RANK_RETURN):
             previous = False
 
@@ -891,10 +896,13 @@ class CurrencyWars:
                 previous = candidate
                 return settled
 
-            frame = self._click_to(
-                frame, lambda f: ui.point(f.find("返回最高职级", area=ui.RANK_RETURN)) if rank_page(f) else None,
-                at_highest, "未确认回到最高职级",
-            )
+            try:
+                frame = self._click_to(
+                    frame, lambda f: ui.point(f.find("返回最高职级", area=ui.RANK_RETURN)) if rank_page(f) else None,
+                    at_highest, "未确认回到最高职级",
+                )
+            except CurrencyWarsRecoverable as error:
+                log.warning(f"回落最高职级失败，按当前职级继续调整：{error}")
         if frame.rank_tier is None:
             log.warning("职级页未识别到当前职级，羁绊链路沿用当前职级")
             self.bond_rank_ready = True
@@ -932,7 +940,9 @@ class CurrencyWars:
             self.bond_rank_ready = True
             latest = self.frame or frame
             return latest
-        raise CurrencyWarsReadTimeout("未确认投资大师 A6-1 职级")
+        log.warning("职级页调整次数用尽，沿用当前职级继续")
+        self.bond_rank_ready = True
+        return self.frame or frame
 
     def _select_rank(self, frame, difficulty=None):
         difficulty = difficulty or cfg.currencywars_rank_difficulty

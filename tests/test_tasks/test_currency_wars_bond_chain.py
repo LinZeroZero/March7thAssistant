@@ -458,6 +458,36 @@ def test_bond_rank_step_waits_for_enemy_rank_change(monkeypatch):
     assert updated is after
 
 
+def test_bond_chain_begin_turns_bad_config_into_terminal_error(monkeypatch):
+    from types import SimpleNamespace
+
+    from tasks.weekly import currency_wars as task
+
+    def get_value(key, default=None):
+        if key == "currencywars_bond_chain_capacity":
+            return 5
+        return default
+
+    monkeypatch.setattr(task, "cfg", SimpleNamespace(get_value=get_value))
+    war = _rank_war()
+    war.bond_chain = None
+    with pytest.raises(task.CurrencyWarsUnavailable):
+        war._bond_chain_begin()
+
+
+def test_key_supports_are_always_fielded(data, tmp_path):
+    campaign = bond.Campaign(data, bond.Progress(data, str(tmp_path / "bond.json")), trailblazer="星")
+    for trait, tasks in data.tasks_by_trait.items():
+        target = campaign._build([(trait, list(tasks))], list(tasks), 6)
+        if target is None:
+            continue
+        for capacity in (7, 8, 9):
+            lineup = bond.build_lineup(data, target, capacity=capacity)
+            if lineup is None:
+                continue
+            assert set(lineup.key_supports) <= set(lineup.preferences), (trait, capacity)
+
+
 def test_campaign_stopped_propagates_through_entry_recovery(monkeypatch):
     from tasks.weekly import currency_wars as task
 
