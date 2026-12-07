@@ -1,0 +1,245 @@
+"""货币战争「羁绊链路全收集」的纯逻辑测试：数据、目标、阵容、进度与核对。"""
+
+import json
+
+import pytest
+
+from tasks.weekly import currency_wars_bond as bond
+
+
+@pytest.fixture(scope="module")
+def data():
+    return bond.load_data()
+
+
+@pytest.fixture()
+def campaign(data, tmp_path):
+    progress = bond.Progress(data, str(tmp_path / "bond.json"))
+    return bond.Campaign(data, progress, trailblazer="星")
+
+
+def _trait_id(data, name):
+    return next(trait_id for trait_id, trait in data.traits.items() if trait["name"] == name)
+
+
+def test_data_contains_all_67_tasks_and_1340_jade(data):
+    assert len(data.tasks) == 67
+    assert data.total_jade == 1340
+    assert sum(task.jade for task in data.tasks) == 1340
+    assert len({task.id for task in data.tasks}) == 67
+    assert len(data.tasks_by_trait) == 23
+    master = [task for task in data.tasks if task.master]
+    assert len(master) == 23
+    assert all(task.modes == (1,) for task in master)
+    assert all(task.jade == 20 for task in data.tasks)
+
+
+def test_bond_member_counts_cover_task_thresholds(data):
+    for task in data.tasks:
+        members = data.members[task.trait_id]
+        if task.kind == "three_star":
+            assert len(members) >= task.threshold
+            continue
+        assert len(members) >= task.threshold, (task.bond, task.threshold, members)
+
+
+def test_progress_roundtrip_and_attempts(data, tmp_path):
+    path = str(tmp_path / "progress.json")
+    progress = bond.Progress(data, path)
+    tasks = [task for task in data.tasks if task.bond == "连击" and not task.master]
+    gained = progress.mark(tasks, units=[("那刻夏", 2)], rank_tier=None)
+    assert gained == 40
+    progress.fail([data.tasks[0]])
+    progress.save()
+
+    loaded = bond.Progress(data, path)
+    assert loaded.jade() == 40
+    assert loaded.done_ids() == {task.id for task in tasks}
+    assert loaded.attempts[str(data.tasks[0].id)] == 1
+    assert loaded.summary()["done"] == 2
+
+
+def test_corrupted_progress_is_quarantined(data, tmp_path, monkeypatch):
+    path = str(tmp_path / "progress.json")
+    with open(path, "w", encoding="utf-8") as file:
+        file.write("{not json")
+    progress = bond.Progress(data, path)
+    assert progress.done_ids() == set()
+    assert (tmp_path / "progress.json.broken").exists()
+
+
+def test_select_skips_master_tasks_below_master_rank(campaign, data):
+    target = campaign.select(None)
+    assert target is not None
+    master_ids = {task.id for task in data.tasks if task.master}
+    assert not (set(target.task_ids) & master_ids)
+
+
+def test_master_rank_merges_master_tasks_into_target(data, tmp_path):
+    progress = bond.Progress(data, str(tmp_path / "bond.json"))
+    campaign = bond.Campaign(data, progress, trailblazer="星")
+    target = campaign.select(None)
+    trait = target.bonds[0][0]
+    rank_target = campaign.select(6, prefer_trait=trait)
+    assert rank_target is not None
+    assert any(task.master for task in data.tasks if task.id in rank_target.task_ids)
+
+
+def test_lineup_invariants(campaign, data):
+    from tasks.weekly import currency_wars_strategy as strategy
+
+    target = campaign.select(None)
+    lineup = bond.build_lineup(data, target)
+    assert isinstance(lineup, strategy.Lineup)
+    assert lineup.a820 is False
+    assert lineup.cores
+    names = {name for name, _ in lineup.stars}
+    assert set(target.members) <= set(lineup.preferences)
+    assert set(target.members) <= {*lineup.front, *lineup.back}
+    assert set(target.members) <= names
+    assert lineup.combo == frozenset(target.members)
+    assert lineup.combo_goal == len(target.members)
+    assert not (set(lineup.front) & set(lineup.back))
+    assert len(lineup.front) <= 4
+    assert len(lineup.back) <= 5
+
+
+def test_exact_band_lineup_keeps_exactly_four_band_members(data, tmp_path):
+    from tasks.weekly import currency_wars_strategy as strategy
+
+    trait = _trait_id(data, "少女乐队")
+    tasks = [task for task in data.tasks if task.trait_id == trait]
+    campaign = bond.Campaign(data, bond.Progress(data, str(tmp_path / "bond.json")))
+    target = campaign._build([(trait, tasks)], tasks, None)
+    lineup = bond.build_lineup(data, target)
+    band = {name for name in lineup.combo if data.role(name) and trait in data.role(name).traits}
+    assert len(band) == 4
+    for support in lineup.key_supports:
+        role = data.role(support)
+        assert role is not None and trait not in role.traits
+    units = tuple((name, 2) for name in lineup.combo)
+    completed = campaign.evaluate(units, rank_tier=6, mode="normal")
+    assert {task.id for task in completed} == {task.id for task in data.tasks if task.trait_id == trait}
+
+
+def test_three_star_tasks_need_three_star_members(data, tmp_path):
+    trait = _trait_id(data, "千星商会")
+    tasks = [task for task in data.tasks if task.trait_id == trait]
+    progress = bond.Progress(data, str(tmp_path / "bond.json"))
+    campaign = bond.Campaign(data, progress)
+    target = campaign._build([(trait, tasks)], tasks, 6)
+    assert target is not None and target.kind == "three_star"
+    lineup = bond.build_lineup(data, target)
+    assert lineup.three_star_level == 8
+    assert sum(1 for _, stars in lineup.stars if stars == 3) >= 4
+
+    members = [name for name in data.members[trait]]
+    completed = campaign.evaluate(tuple((name, 3) for name in members[:4]), rank_tier=6, mode="normal")
+    assert {task.id for task in completed} == {task.id for task in tasks}
+    assert campaign.evaluate(tuple((name, 2) for name in members[:4]), rank_tier=6, mode="normal") == []
+
+
+def test_tier_tasks_need_threshold_members(data, tmp_path):
+    trait = _trait_id(data, "幻月游戏")
+    progress = bond.Progress(data, str(tmp_path / "bond.json"))
+    campaign = bond.Campaign(data, progress)
+    members = list(data.members[trait])
+    five = campaign.evaluate(tuple((name, 2) for name in members[:5]), rank_tier=None, mode="normal")
+    assert {task.threshold for task in five} == {5}
+    seven = campaign.evaluate(tuple((name, 2) for name in members[:7]), rank_tier=6, mode="normal")
+    assert {task.threshold for task in seven} == {5, 7}
+
+
+def test_master_tasks_require_standard_mode_and_master_rank(data, tmp_path):
+    trait = _trait_id(data, "幻月游戏")
+    progress = bond.Progress(data, str(tmp_path / "bond.json"))
+    campaign = bond.Campaign(data, progress)
+    units = tuple((name, 2) for name in data.members[trait][:7])
+    normal = campaign.evaluate(units, rank_tier=6, mode="normal")
+    assert any(task.master for task in normal)
+    overclock = campaign.evaluate(units, rank_tier=6, mode="overclock")
+    assert not any(task.master for task in overclock)
+    low_rank = campaign.evaluate(units, rank_tier=5, mode="normal")
+    assert not any(task.master for task in low_rank)
+
+
+def test_record_marks_completed_tasks_and_reports_summary(data, tmp_path):
+    trait = _trait_id(data, "幻月游戏")
+    progress = bond.Progress(data, str(tmp_path / "bond.json"))
+    campaign = bond.Campaign(data, progress)
+    target = campaign._build([(trait, [task for task in data.tasks if task.trait_id == trait])],
+                             [task for task in data.tasks if task.trait_id == trait], 6)
+    campaign.current = target
+    units = tuple((name, 2) for name in data.members[trait][:7])
+    record = campaign.record(win=True, units=units, rank_tier=6, mode="normal")
+    assert record.win and record.verified
+    assert record.done == 3
+    assert record.jade == 60
+    assert record.total_jade == 1340
+    assert json.loads(open(progress.path, encoding="utf-8").read())["schema"] == bond.SCHEMA
+
+
+def test_record_win_without_board_counts_as_retry(data, tmp_path):
+    trait = _trait_id(data, "连击")
+    progress = bond.Progress(data, str(tmp_path / "bond.json"))
+    campaign = bond.Campaign(data, progress)
+    tasks = [task for task in data.tasks if task.trait_id == trait]
+    campaign.current = campaign._build([(trait, tasks)], tasks, None)
+    record = campaign.record(win=True, units=(), rank_tier=None, mode="normal")
+    assert not record.verified
+    assert record.completed == ()
+    assert all(progress.attempts.get(str(task.id)) == 1 for task in tasks)
+
+
+def test_blocked_reason_points_to_master_rank(data, tmp_path):
+    progress = bond.Progress(data, str(tmp_path / "bond.json"))
+    for task in data.tasks:
+        if not task.master:
+            progress.mark([task], units=(), rank_tier=None)
+    campaign = bond.Campaign(data, progress, trailblazer="星")
+    assert campaign.select(None) is None
+    reason = campaign.blocked_reason(None)
+    assert "投资大师" in reason
+    assert campaign.blocked_reason(3)
+
+
+def test_campaign_finishes_when_everything_is_done(data, tmp_path):
+    progress = bond.Progress(data, str(tmp_path / "bond.json"))
+    progress.mark(list(data.tasks), units=(), rank_tier=6)
+    campaign = bond.Campaign(data, progress)
+    assert campaign.select(6) is None
+    assert "全部完成" in campaign.blocked_reason(6)
+
+
+def test_special_members_are_unlocked_only_for_target(data, tmp_path):
+    from tasks.weekly import currency_wars_strategy as strategy
+
+    trait = _trait_id(data, "云上五骁")
+    tasks = [task for task in data.tasks if task.trait_id == trait]
+    campaign = bond.Campaign(data, bond.Progress(data, str(tmp_path / "bond.json")))
+    target = campaign._build([(trait, tasks)], tasks, 6)
+    original = strategy.SPECIAL
+    restore = bond.unlock_specials(target)
+    try:
+        assert "丹恒·饮月" not in strategy.SPECIAL
+        assert "丹恒·饮月" in original
+    finally:
+        restore()
+    assert strategy.SPECIAL is original
+
+
+def test_progress_file_path_uses_userdata(monkeypatch, tmp_path):
+    monkeypatch.setattr(bond.paths, "data_dir", lambda: str(tmp_path))
+    assert bond.progress_path() == str(tmp_path / bond.PROGRESS_NAME)
+
+
+def test_config_example_registers_bond_chain_keys():
+    from ruamel.yaml import YAML
+
+    with open("assets/config/config.example.yaml", encoding="utf-8") as file:
+        config = YAML(typ="safe").load(file)
+    assert config["currencywars_bond_chain_enable"] is False
+    assert config["currencywars_bond_chain_capacity"] == 9
+    assert config["currencywars_bond_chain_max_attempts"] == 3
+    assert config["currencywars_bond_chain_allow_special"] is True
+    assert config["currencywars_bond_chain_trailblazer_name"] == ""
