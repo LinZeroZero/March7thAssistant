@@ -658,7 +658,7 @@ def run_sub_task(action, task_override=None):
             _run_loop_task_with_telemetry(
                 "currencywarsloop",
                 lambda: war.start(loop=True),
-                should_stop=lambda: war.campaign_complete is True,
+                should_stop=lambda: war.campaign_complete is True or war.campaign_blocked is True,
             )
         else:
             return war.start(resume=mode == "temp")

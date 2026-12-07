@@ -111,6 +111,10 @@ class RunRecord:
     units: tuple[tuple[str, int], ...]
 
 
+class CampaignStopped(Exception):
+    """羁绊链路没有可执行目标：属于正常收尾，不是程序错误。"""
+
+
 class BondData:
     """羁绊链路静态数据（任务、羁绊、成员、角色站位）。"""
 
@@ -358,6 +362,10 @@ class Campaign:
     def pending(self, rank_tier: int | None) -> list[BondTask]:
         return [task for task in self.data.tasks if self._eligible(task, rank_tier)]
 
+    def waiting_for_rank(self) -> bool:
+        """只剩大师任务、尚未读到职级时，先允许进入职级页读取职级再选目标。"""
+        return not self.pending(None) and bool(self.pending(MASTER_RANK))
+
     def blocked_reason(self, rank_tier: int | None) -> str:
         remaining = [task for task in self.data.tasks if not self.progress.is_done(task)]
         if not remaining:
@@ -373,7 +381,11 @@ class Campaign:
         normal = [task for task in remaining if not task.master]
         if normal:
             names = "、".join(sorted({task.bond for task in normal}))
-            return f"剩余 {len(normal)} 项普通任务的重试次数已用尽（{names}），请调大重试次数或重新运行"
+            exhausted = [task for task in normal if self.progress.attempts.get(task.key, 0) >= self.max_attempts]
+            if exhausted:
+                return f"剩余 {len(normal)} 项普通任务的重试次数已用尽（{names}），请调大重试次数或重新运行"
+            return (f"剩余 {len(normal)} 项普通任务在当前配置下没有可构造的羁绊阵容（{names}），"
+                    "请检查人口上限、开拓者名字与重试次数")
         if rank_tier is None:
             return "剩余任务均要求「投资大师及以上职级」，但本次运行没有读到当前职级；请确认使用标准博弈并把职级难度设为最高"
         if rank_tier < MASTER_RANK:
@@ -402,6 +414,15 @@ class Campaign:
             # 成员不足或缺少开拓者名字：跳过该组，尝试下一组。
             for group in groups[1:]:
                 target = self._build(group, pending, rank_tier)
+                if target is not None:
+                    break
+        if target is None:
+            # 合并组构造不出来时退回逐个羁绊单独成局，避免整组任务永远无法推进。
+            trait_tasks = {}
+            for task in pending:
+                trait_tasks.setdefault(task.trait_id, []).append(task)
+            for group, tasks in sorted(trait_tasks.items()):
+                target = self._build([(group, tasks)], pending, rank_tier)
                 if target is not None:
                     break
         self.current = target
@@ -463,19 +484,35 @@ class Campaign:
         traits: list[tuple[int, int]] = []
         for trait, bond_tasks in group:
             required = max(task.threshold for task in bond_tasks)
-            members = _choose_members(self.data, trait, required, set(selected))
-            if any(task.kind == "three_star" for task in bond_tasks) and "翡翠" in members:
+            three_star = any(task.kind == "three_star" for task in bond_tasks)
+            # 同一角色可以同时计入多个羁绊：先数已选角色里带该羁绊的人数，再补差额。
+            have = sum(1 for name in selected if trait in (self.data.role(name).traits if self.data.role(name) else ()))
+            need = required - have
+            if three_star:
                 # 翡翠留给主 C 位，3 星目标只从其余千星商会成员里选。
-                members.remove("翡翠")
-                extra = [name for name in self.data.members.get(trait, ())
-                         if name != "翡翠" and name not in selected and name not in members]
-                extra.sort(key=lambda name: _member_priority(self.data, name))
-                members.extend(extra[:max(0, required - len(members))])
-            if not members:
-                return None
-            selected.extend(members)
+                candidates = [name for name in self.data.members.get(trait, ())
+                              if name != "翡翠" and name not in selected]
+                candidates.sort(key=lambda name: _member_priority(self.data, name))
+                need = max(need, 4 - sum(1 for name in selected
+                                         if name != "翡翠" and trait in self.data.role(name).traits))
+            else:
+                candidates = [name for name in self.data.members.get(trait, ())
+                              if name not in selected]
+                candidates.sort(key=lambda name: _member_priority(self.data, name))
+            if need > 0:
+                if len(candidates) < need:
+                    return None
+                selected.extend(candidates[:need])
+            if three_star and "翡翠" in self.data.members.get(trait, ()) and "翡翠" not in selected:
+                if len(selected) < self.capacity:
+                    selected.append("翡翠")
             tasks.extend(bond_tasks)
             traits.append((trait, required))
+        for trait, required in traits:
+            count = sum(1 for name in selected
+                        if self.data.role(name) and trait in self.data.role(name).traits)
+            if count < required:
+                return None
         if self.trailblazer:
             selected = [self.trailblazer if name in TRAILBLAZER_ALIASES else name for name in selected]
         elif any(name in TRAILBLAZER_ALIASES for name in selected):
@@ -484,10 +521,7 @@ class Campaign:
         exact = any(task.exact for task in tasks)
         specials = tuple(dict.fromkeys(name for name in selected if name in SPECIAL_MEMBERS))
         if kind == "three_star":
-            # 千星商会任务统计「3 星成员数」：让 4 名成员追 3 星，翡翠作为主 C 单独上阵。
-            trait_id = group[0][0]
-            if "翡翠" in self.data.members.get(trait_id, ()) and "翡翠" not in selected:
-                selected.append("翡翠")
+            # 千星商会任务统计「3 星成员数」：4 名成员追 3 星，翡翠作为主 C 单独上阵。
             star_members = [name for name in selected if name != "翡翠"][:4]
             if len(star_members) < 4:
                 return None
@@ -669,29 +703,53 @@ def build_lineup(data: BondData, target: Target, *, capacity: int = CAPACITY):
     front: list[str] = []
     back: list[str] = []
     targets = set(members)
-    for name in ordered:
-        role = data.role(name)
-        position = role.position if role else "flexible"
-        if position == "front" and len(front) < 4:
-            front.append(name)
-        elif position == "back" and len(back) < 5:
-            back.append(name)
-        elif position == "front" and len(front) < 4:
-            front.append(name)
-        elif position == "back" and len(back) < 5:
-            back.append(name)
-        elif len(front) < 4 and position == "flexible":
-            front.append(name)
-        elif len(back) < 5 and position == "flexible":
-            back.append(name)
-        elif name in targets:
-            # 目标成员必须上阵；放不下说明这个目标阵容在当前人口上限里做不出来。
-            return None
-        # 补位角色放不下就放弃，它只影响强度，不影响羁绊人数。
+    dropped_supports: list[str] = []
+
+    def place(zone: str, name: str) -> bool:
+        if zone == "front":
+            if len(front) < 4:
+                front.append(name)
+                return True
+        else:
+            if len(back) < 5:
+                back.append(name)
+                return True
+        return False
+
+    # 先给只能站固定位置的角色留好位置，再放前后台通用的角色，最后才轮到补位。
+    for position in ("front", "back", "flexible"):
+        for name in ordered:
+            role = data.role(name)
+            if role is None:
+                role_position = "flexible"
+            else:
+                role_position = role.position
+            if role_position != position:
+                continue
+            if position == "front":
+                fits = len(front) < 4
+            elif position == "back":
+                fits = len(back) < 5
+            else:
+                fits = len(front) < 4 or len(back) < 5
+            if not fits:
+                if name in targets:
+                    return None
+                dropped_supports.append(name)
+                continue
+            if position == "flexible":
+                place("front" if len(front) < 4 else "back", name)
+            else:
+                place(position, name)
+    ordered = [name for name in ordered if name not in dropped_supports]
+    # 主 C 优先排在前面，其余按攻略优先级。
+    ordered.sort(key=lambda name: (name != core, _member_priority(data, name)))
+    front.sort(key=lambda name: (name != core, ordered.index(name) if name in ordered else 99))
+    back.sort(key=lambda name: (name != core, ordered.index(name) if name in ordered else 99))
     # 星神★阿哈在商店里也可能显示为星神☆阿哈：两种写法都登记为偏好，但都不计入羁绊人数。
     if any(name in AHA_NAMES for name in ordered):
         for alias in AHA_NAMES:
-            if alias in ordered:
+            if alias in ordered or alias in front or alias in back:
                 continue
             if len(back) < 5:
                 back.append(alias)
