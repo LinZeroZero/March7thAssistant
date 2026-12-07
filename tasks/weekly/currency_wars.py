@@ -23,12 +23,12 @@ from tasks.base.base import Base
 from tasks.base.list_drag import drag_list
 from tasks.base.task_steps import FATAL_GAME_ERRORS, GameRecoveryError
 from tasks.weekly import currency_wars_strategy as strategy
+from tasks.weekly import currency_wars_bond as bond
+from tasks.weekly import currency_wars_ui as ui
 from tasks.weekly.currency_wars_equipment import (
     A820_CORE_GEAR, A820_GUIDE_LOADOUT, BASIC, BLUE_DIAMOND, DREAM_EMBLEM, EquipmentOption, a820_inventory_options, a820_reforge_target,
     a820_reward_score, equipment_order,
 )
-from tasks.weekly import currency_wars_bond as bond
-from tasks.weekly import currency_wars_ui as ui
 from tasks.weekly.currency_wars_ui import Page
 from tasks.weekly.weekly_reward import claim_weekly_reward
 from utils.date import Date
@@ -7189,20 +7189,23 @@ class CurrencyWars:
         return selected
 
     # ── 羁绊链路全收集模式 ──────────────────────────────────────────
-    def _bond_chain_enabled(self, *, weekly=False):
-        """周积分的日常路径不参与羁绊链路，避免日常任务消耗羁绊目标。"""
-        if weekly:
+    def _bond_chain_enabled(self, *, weekly=False, resume=False):
+        """周积分的日常路径与中途接管不参与羁绊链路，避免日常/接管对局消耗羁绊目标。"""
+        if weekly or resume:
             return False
         return bool(cfg.get_value("currencywars_bond_chain_enable", False))
 
     def _bond_chain_config(self):
+        capacity = int(cfg.get_value("currencywars_bond_chain_capacity", bond.CAPACITY) or bond.CAPACITY)
+        if capacity < 7:
+            raise CurrencyWarsError("羁绊链路模式至少需要 7 人口（前台 4 + 后台 5 中实际可上场 7 人）")
         trailblazer = str(cfg.get_value("currencywars_bond_chain_trailblazer_name", "") or "").strip()
         if not trailblazer:
             # 沿用账号里已有的开拓者显示名配置（部分任务需要上阵开拓者）。
             trailblazer = str(cfg.get_value("currencywars_remembrance_trailblazer_name", "") or "").strip()
         return {
             "trailblazer": trailblazer,
-            "capacity": int(cfg.get_value("currencywars_bond_chain_capacity", bond.CAPACITY) or bond.CAPACITY),
+            "capacity": min(capacity, bond.CAPACITY),
             "max_attempts": int(cfg.get_value("currencywars_bond_chain_max_attempts", 3) or 3),
         }
 
@@ -7257,7 +7260,6 @@ class CurrencyWars:
         prefer = campaign.current.traits[0] if campaign.current is not None else None
         target = campaign.select(self.last_rank_tier, prefer_trait=prefer)
         if target is None:
-            self.campaign_complete = False
             raise CurrencyWarsUnavailable(campaign.blocked_reason(self.last_rank_tier))
         if current is None or target.task_ids != current.task_ids:
             self._bond_chain_apply(target)
@@ -7334,21 +7336,12 @@ class CurrencyWars:
         self.configured_strategy = selected
         active_strategy = self._set_strategy_for_mode(mode)
         log.hr(f"准备货币战争·入画奇航 ({active_strategy})", "0")
-        self.bond_mode = self._bond_chain_enabled(weekly=weekly)
-        if self.bond_mode:
+        self.bond_mode = self._bond_chain_enabled(weekly=weekly, resume=resume)
+        if self.bond_mode and mode != "normal":
             # 「投资大师及以上」的大师任务只认标准博弈；超频博弈不计入。
-            if mode != "normal":
-                mode = "normal"
-                self.mode = mode
-                self._set_strategy_for_mode(mode)
-                log.warning("羁绊链路模式固定使用标准博弈，已忽略配置中的超频博弈")
-            status = self._bond_chain_begin()
-            if status == "complete":
-                self.campaign_complete = True
-                log.info("羁绊链路：67 项任务（1340 星琼）已全部完成，无需再对局")
-                return True
-            if status.startswith("blocked:"):
-                raise CurrencyWarsUnavailable(status[len("blocked:"):])
+            mode = "normal"
+            self._set_strategy_for_mode(mode)
+            log.warning("羁绊链路模式固定使用标准博弈，已忽略配置中的超频博弈")
         started = time.monotonic()
         limit = task_limit_seconds(cfg.get_value("currencywars_time_limit"))
         self.deadline = None if limit is None else started + limit
@@ -7362,6 +7355,15 @@ class CurrencyWars:
         matches = 0
         claimed = False
         try:
+            # 放在 try 内：选目标/构造阵容失败时也会走 finally 恢复临时放行的特殊角色。
+            if self.bond_mode:
+                status = self._bond_chain_begin()
+                if status == "complete":
+                    self.campaign_complete = True
+                    log.info("羁绊链路：67 项任务（1340 星琼）已全部完成，无需再对局")
+                    return True
+                if status.startswith("blocked:"):
+                    raise CurrencyWarsUnavailable(status[len("blocked:"):])
             with screenshot_retry_timeout(CAPTURE_SECONDS):
                 frame = self._observe()
                 if (resume and self.lineup and self.lineup.a820

@@ -362,6 +362,13 @@ class Campaign:
         remaining = [task for task in self.data.tasks if not self.progress.is_done(task)]
         if not remaining:
             return "羁绊链路任务已全部完成"
+        if not self.trailblazer:
+            needs = sorted({task.bond for task in remaining
+                            if TRAILBLAZER in self.data.members.get(task.trait_id, ())
+                            and self.progress.attempts.get(task.key, 0) < self.max_attempts})
+            if needs:
+                return ("剩余任务需要上阵开拓者（" + "、".join(needs) + "），"
+                        "请先在设置里填写开拓者显示名（currencywars_bond_chain_trailblazer_name 或开拓者名称）")
         master = [task for task in remaining if task.master]
         normal = [task for task in remaining if not task.master]
         if normal:
@@ -431,6 +438,8 @@ class Campaign:
                 for other_trait, other_tasks in entries:
                     if other_trait in used:
                         continue
+                    if TRAILBLAZER in self.data.members.get(other_trait, ()) and not self.trailblazer:
+                        continue
                     other_required = max(task.threshold for task in other_tasks)
                     if any(task.kind == "three_star" for task in other_tasks):
                         continue
@@ -455,8 +464,13 @@ class Campaign:
         for trait, bond_tasks in group:
             required = max(task.threshold for task in bond_tasks)
             members = _choose_members(self.data, trait, required, set(selected))
-            if not members and required > len(self.data.members.get(trait, ())):
-                return None
+            if any(task.kind == "three_star" for task in bond_tasks) and "翡翠" in members:
+                # 翡翠留给主 C 位，3 星目标只从其余千星商会成员里选。
+                members.remove("翡翠")
+                extra = [name for name in self.data.members.get(trait, ())
+                         if name != "翡翠" and name not in selected and name not in members]
+                extra.sort(key=lambda name: _member_priority(self.data, name))
+                members.extend(extra[:max(0, required - len(members))])
             if not members:
                 return None
             selected.extend(members)
@@ -470,10 +484,14 @@ class Campaign:
         exact = any(task.exact for task in tasks)
         specials = tuple(dict.fromkeys(name for name in selected if name in SPECIAL_MEMBERS))
         if kind == "three_star":
-            star_members = selected[:4]
-            stars = tuple((name, 3) for name in star_members)
+            # 千星商会任务统计「3 星成员数」：让 4 名成员追 3 星，翡翠作为主 C 单独上阵。
+            trait_id = group[0][0]
+            if "翡翠" in self.data.members.get(trait_id, ()) and "翡翠" not in selected:
+                selected.append("翡翠")
+            star_members = [name for name in selected if name != "翡翠"][:4]
             if len(star_members) < 4:
                 return None
+            stars = tuple((name, 3) for name in star_members)
             three_star_level = 8
         else:
             stars = tuple((name, 2) for name in selected)
@@ -650,6 +668,7 @@ def build_lineup(data: BondData, target: Target, *, capacity: int = CAPACITY):
         return None
     front: list[str] = []
     back: list[str] = []
+    targets = set(members)
     for name in ordered:
         role = data.role(name)
         position = role.position if role else "flexible"
@@ -657,13 +676,29 @@ def build_lineup(data: BondData, target: Target, *, capacity: int = CAPACITY):
             front.append(name)
         elif position == "back" and len(back) < 5:
             back.append(name)
-        elif len(front) < 4:
+        elif position == "front" and len(front) < 4:
             front.append(name)
-        elif len(back) < 5:
+        elif position == "back" and len(back) < 5:
             back.append(name)
-        else:
+        elif len(front) < 4 and position == "flexible":
+            front.append(name)
+        elif len(back) < 5 and position == "flexible":
+            back.append(name)
+        elif name in targets:
+            # 目标成员必须上阵；放不下说明这个目标阵容在当前人口上限里做不出来。
             return None
-    if len(front) + len(back) != len(ordered):
+        # 补位角色放不下就放弃，它只影响强度，不影响羁绊人数。
+    # 星神★阿哈在商店里也可能显示为星神☆阿哈：两种写法都登记为偏好，但都不计入羁绊人数。
+    if any(name in AHA_NAMES for name in ordered):
+        for alias in AHA_NAMES:
+            if alias in ordered:
+                continue
+            if len(back) < 5:
+                back.append(alias)
+            elif len(front) < 4:
+                front.append(alias)
+            break
+    if len(front) > 4 or len(back) > 5:
         return None
     stars = dict(target.stars)
     stars.setdefault(core, 2)

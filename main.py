@@ -647,7 +647,7 @@ def run_sub_task(action, task_override=None):
             except Exception:
                 telemetry.track_task_complete(task_id, False, time.time() - task_start_time)
                 raise
-            # 编环任务给出明确的结束条件时正常退出，避免任务被记成失败。
+            # 循环任务给出明确的结束条件时正常退出，避免任务被记成失败。
             if should_stop is not None and should_stop():
                 log.info("循环任务已满足结束条件，正常退出")
                 break
