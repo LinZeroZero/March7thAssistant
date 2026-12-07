@@ -130,6 +130,7 @@ def test_three_star_tasks_need_three_star_members(data, tmp_path):
     target = campaign._build([(trait, tasks)], tasks, 6)
     assert target is not None and target.kind == "three_star"
     lineup = bond.build_lineup(data, target)
+    assert lineup.cores == ("翡翠",)
     assert lineup.three_star_level == 8
     assert sum(1 for _, stars in lineup.stars if stars == 3) >= 4
 
@@ -203,12 +204,47 @@ def test_blocked_reason_points_to_master_rank(data, tmp_path):
     assert campaign.blocked_reason(3)
 
 
+def test_blocked_reason_mentions_missing_trailblazer_name(data, tmp_path):
+    progress = bond.Progress(data, str(tmp_path / "bond.json"))
+    keep = {task.id for task in data.tasks if task.bond == "星核猎手" and task.master}
+    progress.mark([task for task in data.tasks if task.id not in keep], units=(), rank_tier=6)
+    campaign = bond.Campaign(data, progress)  # 未配置开拓者名字
+    assert campaign.select(6) is None
+    reason = campaign.blocked_reason(6)
+    assert "开拓者" in reason and "星核猎手" in reason
+
+
 def test_campaign_finishes_when_everything_is_done(data, tmp_path):
     progress = bond.Progress(data, str(tmp_path / "bond.json"))
     progress.mark(list(data.tasks), units=(), rank_tier=6)
     campaign = bond.Campaign(data, progress)
     assert campaign.select(6) is None
     assert "全部完成" in campaign.blocked_reason(6)
+
+
+def test_aha_alias_is_purchasable_but_not_counted(data, tmp_path):
+    trait = _trait_id(data, "欢愉")
+    tasks = [task for task in data.tasks if task.trait_id == trait]
+    campaign = bond.Campaign(data, bond.Progress(data, str(tmp_path / "bond.json")))
+    target = campaign._build([(trait, tasks)], tasks, 6)
+    lineup = bond.build_lineup(data, target)
+    assert "星神★阿哈" in lineup.preferences
+    assert "星神☆阿哈" in lineup.preferences
+    assert len(lineup.combo) == len(target.members)
+
+
+def test_supports_never_violate_card_position(data, tmp_path):
+    trait = _trait_id(data, "少女乐队")
+    tasks = [task for task in data.tasks if task.trait_id == trait]
+    campaign = bond.Campaign(data, bond.Progress(data, str(tmp_path / "bond.json")))
+    target = campaign._build([(trait, tasks)], tasks, None)
+    for lineup in (bond.build_lineup(data, target),):
+        for name in lineup.front:
+            role = data.role(name)
+            assert role is None or role.position in ("front", "flexible")
+        for name in lineup.back:
+            role = data.role(name)
+            assert role is None or role.position in ("back", "flexible")
 
 
 def test_special_members_are_unlocked_only_for_target(data, tmp_path):
@@ -231,6 +267,62 @@ def test_special_members_are_unlocked_only_for_target(data, tmp_path):
 def test_progress_file_path_uses_userdata(monkeypatch, tmp_path):
     monkeypatch.setattr(bond.paths, "data_dir", lambda: str(tmp_path))
     assert bond.progress_path() == str(tmp_path / bond.PROGRESS_NAME)
+
+
+def test_bond_mode_is_disabled_for_weekly_and_takeover(monkeypatch):
+    from types import SimpleNamespace
+
+    from tasks.weekly import currency_wars as task
+
+    monkeypatch.setattr(task, "cfg", SimpleNamespace(get_value=lambda key, default=None: True))
+    war = task.CurrencyWars.__new__(task.CurrencyWars)
+    assert war._bond_chain_enabled() is True
+    assert war._bond_chain_enabled(weekly=True) is False
+    assert war._bond_chain_enabled(resume=True) is False
+
+
+def test_record_uses_only_fielded_units_and_restores_specials(monkeypatch):
+    from types import SimpleNamespace
+
+    from tasks.weekly import currency_wars as task
+
+    war = task.CurrencyWars.__new__(task.CurrencyWars)
+    war.bond_mode = True
+    war._start_match_sent = True
+    war.result = True
+    war.mode = "normal"
+    war.last_rank_tier = 6
+    restored = []
+    war.bond_restore_specials = lambda: restored.append(True)
+    war.last_board = SimpleNamespace(slots=[
+        SimpleNamespace(zone="front", unit=SimpleNamespace(name="托帕&账账", stars=2)),
+        SimpleNamespace(zone="back", unit=SimpleNamespace(name="翡翠", stars=2)),
+        SimpleNamespace(zone="bench", unit=SimpleNamespace(name="砂金", stars=1)),
+        SimpleNamespace(zone="front", unit=None),
+    ])
+    seen = {}
+
+    class FakeCampaign:
+        finished = False
+
+        def record(self, **kwargs):
+            seen.update(kwargs)
+            return SimpleNamespace(win=True, verified=True, completed=(1, 2), jade_gained=40,
+                                   done=2, total=67, jade=40, total_jade=1340)
+
+    war.bond_chain = FakeCampaign()
+    war._bond_chain_record()
+    assert seen["win"] is True
+    assert seen["units"] == (("托帕&账账", 2), ("翡翠", 2))
+    assert restored == [True]
+    assert war.bond_restore_specials is None
+
+
+def test_rank_names_match_the_ui_module():
+    from tasks.weekly import currency_wars_ui as ui
+
+    assert bond.RANK_NAMES == ui.RANK_NAMES
+    assert bond.MASTER_RANK == ui.RANK_NAMES.index("投资大师")
 
 
 def test_config_example_registers_bond_chain_keys():
