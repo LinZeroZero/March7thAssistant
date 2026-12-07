@@ -372,6 +372,148 @@ def test_record_uses_only_fielded_units_and_restores_specials(monkeypatch):
     assert war.bond_restore_specials is None
 
 
+class _FakeRankPage:
+    """职级页帧：只实现 A6-1 选择逻辑用到的属性与方法。"""
+
+    def __init__(self, rank_tier, sub_tier, *, at_highest=False, enemy_rank=50):
+        from tasks.weekly import currency_wars as task
+
+        self.page = task.Page.RANK
+        self.rank_mode = "normal"
+        self.rank_tier = rank_tier
+        self.sub_tier = sub_tier
+        self.enemy_rank = enemy_rank
+        self.at_highest = at_highest
+
+    def find(self, text, area=None):
+        from types import SimpleNamespace
+
+        if text == "返回最高职级" and not self.at_highest:
+            return SimpleNamespace(point=(0, 0))
+        return None
+
+
+def _rank_war():
+    from tasks.weekly import currency_wars as task
+
+    war = task.CurrencyWars.__new__(task.CurrencyWars)
+    war.mode = "normal"
+    war.bond_rank_ready = False
+    return war
+
+
+def test_select_bond_master_rank_descends_to_a6_1(monkeypatch):
+    from tasks.weekly import currency_wars as task
+
+    war = _rank_war()
+
+    def click_to(frame, locate, after, message):
+        highest = _FakeRankPage(7, 3, at_highest=True, enemy_rank=60)
+        assert after(highest) in (True, False)
+        return highest
+
+    def step(frame, point, rank_page):
+        if point == task.ui.RANK_STEP_DOWN:
+            if frame.sub_tier > 1:
+                frame.sub_tier -= 1
+            else:
+                frame.rank_tier -= 1
+                frame.sub_tier = 6
+            frame.enemy_rank -= 1
+        else:
+            assert point == task.ui.RANK_STEP_UP
+            if frame.sub_tier < 6:
+                frame.sub_tier += 1
+            else:
+                frame.rank_tier += 1
+                frame.sub_tier = 1
+            frame.enemy_rank += 1
+        return frame
+
+    monkeypatch.setattr(war, "_click_to", click_to)
+    monkeypatch.setattr(war, "_bond_rank_step", step)
+    frame = war._select_bond_master_rank(_FakeRankPage(7, 3, enemy_rank=60))
+    assert frame.rank_tier == bond.MASTER_RANK
+    assert frame.sub_tier == 1
+    assert war.bond_rank_ready is True
+
+
+def test_select_bond_master_rank_keeps_highest_when_below_investment_master(monkeypatch):
+    war = _rank_war()
+    frame = war._select_bond_master_rank(_FakeRankPage(5, 2, at_highest=True, enemy_rank=40))
+    assert frame.rank_tier == 5
+    assert war.bond_rank_ready is True
+
+
+def test_bond_rank_step_waits_for_enemy_rank_change(monkeypatch):
+    from tasks.weekly import currency_wars as task
+
+    war = _rank_war()
+    before = _FakeRankPage(6, 2, at_highest=True, enemy_rank=44)
+    after = _FakeRankPage(6, 1, at_highest=True, enemy_rank=43)
+    frames = [before, after, after, after, after]
+    monkeypatch.setattr(war, "_tap", lambda frame, point, hold=None: None)
+    monkeypatch.setattr(war, "_observe", lambda: frames.pop(0) if frames else after)
+    updated = war._bond_rank_step(before, 1, lambda f: f.page == task.Page.RANK)
+    assert updated is after
+
+
+def test_campaign_stopped_propagates_through_entry_recovery(monkeypatch):
+    from tasks.weekly import currency_wars as task
+
+    war = _rank_war()
+    war.mode_confirmed = False
+    war.result = None
+    war._start_match_sent = False
+    monkeypatch.setattr(war, "_can_take_over", lambda frame, *, resume: False)
+    monkeypatch.setattr(war, "_launch", lambda frame, resume: (_ for _ in ()).throw(bond.CampaignStopped("停止")))
+    with pytest.raises(bond.CampaignStopped):
+        war._enter_with_recovery(_FakeRankPage(6, 1, at_highest=True), resume=False)
+
+
+def test_bond_chain_stop_marks_blocked_and_summarizes(data, tmp_path):
+    from tasks.weekly import currency_wars as task
+
+    progress = bond.Progress(data, str(tmp_path / "bond.json"))
+    campaign = bond.Campaign(data, progress, trailblazer="星")
+    war = task.CurrencyWars.__new__(task.CurrencyWars)
+    war.bond_chain = campaign
+    war.campaign_blocked = False
+    war.screenshot = None
+    messages = []
+    war._notify = lambda message, level, screenshot=None: messages.append(message)
+    war._bond_chain_stop("剩余任务需要上阵开拓者（星核猎手）")
+    assert war.campaign_blocked is True
+    assert messages and "已完成 0/67" in messages[0]
+    assert "剩余羁绊" in messages[0]
+
+
+def test_bond_chain_apply_passes_configured_capacity(monkeypatch, data):
+    from types import SimpleNamespace
+
+    from tasks.weekly import currency_wars as task
+
+    captured = {}
+    monkeypatch.setattr(task.bond, "build_lineup",
+                        lambda d, target, *, capacity=9: captured.setdefault("capacity", capacity) or object())
+    monkeypatch.setattr(task.bond, "unlock_specials", lambda target: (lambda: None))
+    monkeypatch.setattr(task, "cfg", SimpleNamespace(get_value=lambda key, default=None: default))
+    war = task.CurrencyWars.__new__(task.CurrencyWars)
+    war.bond_chain = SimpleNamespace(data=data, capacity=8)
+    war.bond_target = None
+    war.bond_restore_specials = None
+    war.equipment_focus = object()
+    war.default_strategy = True
+    war._inmatch_guide_pending = True
+    war.lineup = None
+    target = SimpleNamespace(label="测试", describe=lambda data: "测试", specials=(), task_ids=())
+    war._bond_chain_apply(target)
+    assert captured["capacity"] == 8
+    assert war.default_strategy is False
+    assert war.equipment_focus is None
+    assert war._inmatch_guide_pending is False
+
+
 def test_rank_names_match_the_ui_module():
     from tasks.weekly import currency_wars_ui as ui
 
