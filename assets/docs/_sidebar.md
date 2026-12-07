@@ -9,6 +9,7 @@
   - [流程编排](/assets/docs/Workflow.md)
   - [模拟宇宙·不可知域](/assets/docs/Unknowable.md)
   - [AI 助手](/assets/docs/Agent.md)
+  - [货币战争·羁绊链路全收集（实验）](/assets/docs/CurrencyWarsBondChain.md)
   - [后台运行](/assets/docs/Background.md)
   - [桌面分身](/assets/docs/DesktopTwin.md)
   - [Docker 部署](/assets/docs/Docker.md)
