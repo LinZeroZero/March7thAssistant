@@ -204,6 +204,59 @@ def test_blocked_reason_points_to_master_rank(data, tmp_path):
     assert campaign.blocked_reason(3)
 
 
+def _ideal_units(data, target):
+    from tasks.weekly import currency_wars_bond as bond_module
+
+    lineup = bond_module.build_lineup(data, target)
+    assert lineup is not None, target.label
+    stars = dict(lineup.stars)
+    names = list(dict.fromkeys((*lineup.combo, *lineup.key_supports)))
+    return tuple((name, stars.get(name, 2)) for name in names)
+
+
+def test_merged_bonds_with_shared_members_build_and_progress(data, tmp_path):
+    """反击/守护/小小巨人/黄金大饭店两两共享万敌或符玄，合并组必须能构造出来。"""
+    progress = bond.Progress(data, str(tmp_path / "bond.json"))
+    keep = {"反击", "守护", "小小巨人", "黄金大饭店"}
+    progress.mark([task for task in data.tasks if task.bond not in keep], units=(), rank_tier=6)
+    campaign = bond.Campaign(data, progress, trailblazer="星")
+    seen = set()
+    for _ in range(8):
+        target = campaign.select(6)
+        if target is None:
+            break
+        seen.update(bond.BondData(data.raw).traits[trait]["name"] for trait, _ in target.bonds)
+        campaign.record(win=True, units=_ideal_units(data, target), rank_tier=6, mode="normal")
+    assert progress.summary()["done"] == 67
+    assert keep <= seen
+
+
+def test_campaign_can_complete_all_67_tasks_in_ideal_runs(data, tmp_path):
+    progress = bond.Progress(data, str(tmp_path / "bond.json"))
+    campaign = bond.Campaign(data, progress, trailblazer="星")
+    games = 0
+    # 低职级阶段只能完成普通任务；读到投资大师后大师任务并进同一局。
+    for rank in (None, 6):
+        while games < 60:
+            target = campaign.select(rank)
+            if target is None:
+                break
+            campaign.record(win=True, units=_ideal_units(data, target), rank_tier=rank, mode="normal")
+            games += 1
+    assert progress.summary()["done"] == 67, (games, campaign.blocked_reason(6))
+    assert progress.summary()["jade"] == 1340
+    assert games <= 40
+
+
+def test_waiting_for_rank_only_when_master_tasks_remain(data, tmp_path):
+    progress = bond.Progress(data, str(tmp_path / "bond.json"))
+    progress.mark([task for task in data.tasks if not task.master], units=(), rank_tier=None)
+    campaign = bond.Campaign(data, progress, trailblazer="星")
+    assert campaign.select(None) is None
+    assert campaign.waiting_for_rank() is True
+    assert campaign.select(6) is not None
+
+
 def test_blocked_reason_mentions_missing_trailblazer_name(data, tmp_path):
     progress = bond.Progress(data, str(tmp_path / "bond.json"))
     keep = {task.id for task in data.tasks if task.bond == "星核猎手" and task.master}
@@ -276,9 +329,10 @@ def test_bond_mode_is_disabled_for_weekly_and_takeover(monkeypatch):
 
     monkeypatch.setattr(task, "cfg", SimpleNamespace(get_value=lambda key, default=None: True))
     war = task.CurrencyWars.__new__(task.CurrencyWars)
-    assert war._bond_chain_enabled() is True
-    assert war._bond_chain_enabled(weekly=True) is False
-    assert war._bond_chain_enabled(resume=True) is False
+    assert war._bond_chain_enabled(loop=True) is True
+    assert war._bond_chain_enabled() is False
+    assert war._bond_chain_enabled(weekly=True, loop=True) is False
+    assert war._bond_chain_enabled(resume=True, loop=True) is False
 
 
 def test_record_uses_only_fielded_units_and_restores_specials(monkeypatch):
