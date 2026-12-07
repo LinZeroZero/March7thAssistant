@@ -636,7 +636,7 @@ def run_sub_task(action, task_override=None):
         else:
             game.prepare_local_takeover()
 
-    def _run_loop_task_with_telemetry(task_id, task_fn):
+    def _run_loop_task_with_telemetry(task_id, task_fn, *, should_stop=None):
         while True:
             pause_ctl.checkpoint()
             telemetry.track_task_start(task_id)
@@ -647,11 +647,19 @@ def run_sub_task(action, task_override=None):
             except Exception:
                 telemetry.track_task_complete(task_id, False, time.time() - task_start_time)
                 raise
+            # 循环任务给出明确的结束条件时正常退出，避免任务被记成失败。
+            if should_stop is not None and should_stop():
+                log.info("循环任务已满足结束条件，正常退出")
+                break
 
     def currencywars(mode=None):
         war = CurrencyWars()
         if mode == "loop":
-            _run_loop_task_with_telemetry("currencywarsloop", lambda: war.start(loop=True))
+            _run_loop_task_with_telemetry(
+                "currencywarsloop",
+                lambda: war.start(loop=True),
+                should_stop=lambda: war.campaign_complete is True or war.campaign_blocked is True,
+            )
         else:
             return war.start(resume=mode == "temp")
 

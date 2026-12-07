@@ -14447,3 +14447,31 @@ msgstr "The game auto-login screen stayed unfinished for too long. Please check 
 #: module/game/adb_sdk.py:215
 msgid "游戏弹出未自动关闭的登录或系统窗口，请在设备屏幕上处理后重试"
 msgstr "The game showed a login or system window that did not close automatically. Please handle it on the device screen and retry."
+
+#: app/content/tasks/currencywars.py:87
+msgid "启用「羁绊链路」全收集（实验）"
+msgstr "Enable Bond Chain full collection (experimental)"
+
+#: app/content/tasks/currencywars.py:88
+msgid "循环运行时按 67 项链路任务自动换阵容；大师任务需要先在标准博弈把职级提升到投资大师"
+msgstr "In loop mode, lineups switch automatically for all 67 Bond Chain quests; Master quests require reaching Investment Master tier in Standard Gambit first"
+
+#: module/search/setting_text.py:91
+msgid "启用「羁绊链路」全收集模式：循环运行货币战争并按链路任务自动换阵容，全部完成后自动停止"
+msgstr "Enable Bond Chain full collection: loop Currency Wars and switch lineups for Bond Chain quests, stopping when all are complete"
+
+#: module/search/setting_text.py:92
+msgid "羁绊链路模式下每局最多上阵人数，通常保持 9（前台 4 + 后台 5）"
+msgstr "Maximum lineup size in Bond Chain mode; keep 9 (4 front + 5 back)"
+
+#: module/search/setting_text.py:93
+msgid "单个羁绊任务失败后的最大重试次数，用尽后跳过并在结束时汇总"
+msgstr "Maximum retries after a Bond Chain quest fails; skipped quests are summarized when the run ends"
+
+#: module/search/setting_text.py:94
+msgid "允许为羁绊任务临时购买丹恒·饮月、白厄、星神★阿哈等特殊角色"
+msgstr "Temporarily allow purchasing special characters such as Dan Heng - Imbibitor Lunae, Phainon and Aeon Aha for Bond Chain quests"
+
+#: module/search/setting_text.py:95
+msgid "开拓者显示名，用于开拓银轨/星核猎手任务；留空时沿用上面的开拓者名称"
+msgstr "Trailblazer display name used by Trailblaze Silver Rail and Stellaron Hunters quests; falls back to the Trailblazer name above when empty"

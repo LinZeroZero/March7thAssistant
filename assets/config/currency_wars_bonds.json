@@ -1,0 +1,2585 @@
+{
+ "schema": 1,
+ "season": {
+  "name": "入画奇航",
+  "seasonId": 2,
+  "gameVersion": "4.7.0"
+ },
+ "sources": [
+  {
+   "name": "HSR-Game-Tools（游戏数据快照，MIT）",
+   "url": "https://github.com/Oereor/HSR-Game-Tools",
+   "upstream": "DimbreathBot/TurnBasedGameData",
+   "upstreamCommit": "25cf028e97b54a640c674bd8ce0c8a4d65805c8d",
+   "gameVersion": "4.7.0",
+   "paths": [
+    "data/currency-wars/snapshot.json",
+    "data/currency-wars/tasks.json",
+    "data/currency-wars/tasks-manifest.json",
+    "docs/investigations/currency-wars-season-2/tasks.md",
+    "docs/investigations/currency-wars-season-2/roles.md",
+    "docs/investigations/currency-wars-season-2/emblems-and-crafts.md"
+   ]
+  },
+  {
+   "name": "biligame wiki 货币战争·入画奇航 / 角色一览（货币）",
+   "url": "https://wiki.biligame.com/sr/货币战争•入画奇航",
+   "accessed": "2026-12-08"
+  },
+  {
+   "name": "Fandom Currency Wars: Voyage Into the Canvas/Bonds",
+   "url": "https://honkai-star-rail.fandom.com/wiki/Currency_Wars:_Voyage_Into_the_Canvas/Bonds",
+   "accessed": "2026-12-08"
+  }
+ ],
+ "totalStellarJade": 1340,
+ "traits": [
+  {
+   "id": 100102,
+   "name": "仙舟舰队",
+   "type": "camp",
+   "activation": "GreaterEqualThan",
+   "thresholds": [
+    2,
+    4,
+    6,
+    9
+   ]
+  },
+  {
+   "id": 100202,
+   "name": "奇兽花园",
+   "type": "camp",
+   "activation": "GreaterEqualThan",
+   "thresholds": [
+    3,
+    5,
+    7,
+    10
+   ]
+  },
+  {
+   "id": 100302,
+   "name": "幻月游戏",
+   "type": "camp",
+   "activation": "GreaterEqualThan",
+   "thresholds": [
+    3,
+    5,
+    7,
+    10
+   ]
+  },
+  {
+   "id": 100402,
+   "name": "星间旅人",
+   "type": "camp",
+   "activation": "GreaterEqualThan",
+   "thresholds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ]
+  },
+  {
+   "id": 100502,
+   "name": "开拓银轨",
+   "type": "camp",
+   "activation": "GreaterEqualThan",
+   "thresholds": [
+    2,
+    4,
+    6,
+    8,
+    10
+   ]
+  },
+  {
+   "id": 100602,
+   "name": "千星商会",
+   "type": "camp",
+   "activation": "GreaterEqualThan",
+   "thresholds": [
+    2
+   ]
+  },
+  {
+   "id": 100702,
+   "name": "云上五骁",
+   "type": "camp",
+   "activation": "GreaterEqualThan",
+   "thresholds": [
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "id": 100802,
+   "name": "星核猎手",
+   "type": "camp",
+   "activation": "GreaterEqualThan",
+   "thresholds": [
+    2,
+    3,
+    5,
+    7
+   ]
+  },
+  {
+   "id": 100902,
+   "name": "小小巨人",
+   "type": "camp",
+   "activation": "GreaterEqualThan",
+   "thresholds": [
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  {
+   "id": 101002,
+   "name": "梦境交织",
+   "type": "camp",
+   "activation": "GreaterEqualThan",
+   "thresholds": [
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "id": 101102,
+   "name": "少女乐队",
+   "type": "camp",
+   "activation": "Equal",
+   "thresholds": [
+    1,
+    4
+   ]
+  },
+  {
+   "id": 101202,
+   "name": "黄金大饭店",
+   "type": "camp",
+   "activation": "GreaterEqualThan",
+   "thresholds": [
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "id": 200102,
+   "name": "追击",
+   "type": "class",
+   "activation": "GreaterEqualThan",
+   "thresholds": [
+    3,
+    5,
+    7,
+    10
+   ]
+  },
+  {
+   "id": 200202,
+   "name": "持续伤害",
+   "type": "class",
+   "activation": "GreaterEqualThan",
+   "thresholds": [
+    3,
+    5,
+    7,
+    9
+   ]
+  },
+  {
+   "id": 200302,
+   "name": "群攻",
+   "type": "class",
+   "activation": "GreaterEqualThan",
+   "thresholds": [
+    2,
+    4,
+    6,
+    8
+   ]
+  },
+  {
+   "id": 200402,
+   "name": "连击",
+   "type": "class",
+   "activation": "GreaterEqualThan",
+   "thresholds": [
+    2,
+    4,
+    6,
+    8
+   ]
+  },
+  {
+   "id": 200502,
+   "name": "击破",
+   "type": "class",
+   "activation": "GreaterEqualThan",
+   "thresholds": [
+    2,
+    4,
+    6,
+    8
+   ]
+  },
+  {
+   "id": 200602,
+   "name": "召唤",
+   "type": "class",
+   "activation": "GreaterEqualThan",
+   "thresholds": [
+    2,
+    4,
+    6,
+    8
+   ]
+  },
+  {
+   "id": 200702,
+   "name": "欢愉",
+   "type": "class",
+   "activation": "GreaterEqualThan",
+   "thresholds": [
+    3,
+    5,
+    6,
+    8
+   ]
+  },
+  {
+   "id": 200802,
+   "name": "反击",
+   "type": "class",
+   "activation": "GreaterEqualThan",
+   "thresholds": [
+    2,
+    4,
+    6
+   ]
+  },
+  {
+   "id": 200902,
+   "name": "能量",
+   "type": "class",
+   "activation": "GreaterEqualThan",
+   "thresholds": [
+    2,
+    4,
+    6
+   ]
+  },
+  {
+   "id": 201002,
+   "name": "治疗",
+   "type": "class",
+   "activation": "GreaterEqualThan",
+   "thresholds": [
+    2,
+    4,
+    6
+   ]
+  },
+  {
+   "id": 201102,
+   "name": "守护",
+   "type": "class",
+   "activation": "GreaterEqualThan",
+   "thresholds": [
+    2,
+    3
+   ]
+  }
+ ],
+ "members": {
+  "100102": [
+   "云璃",
+   "寒鸦",
+   "桂乃芬",
+   "椒丘",
+   "灵砂",
+   "雪衣",
+   "飞霄"
+  ],
+  "100202": [
+   "万敌",
+   "海瑟音",
+   "赛飞儿",
+   "那刻夏",
+   "长夜月",
+   "阿格莱雅",
+   "风堇"
+  ],
+  "100302": [
+   "不死途",
+   "千冶·刃",
+   "星期日",
+   "火花",
+   "真珠",
+   "绯英",
+   "银狼LV.999"
+  ],
+  "100402": [
+   "克拉拉",
+   "大黑塔",
+   "娜塔莎",
+   "忘归人",
+   "波提欧",
+   "砂金",
+   "罗刹"
+  ],
+  "100502": [
+   "三月七",
+   "丹恒·饮月",
+   "姬子·启行",
+   "帕姆王",
+   "开拓者",
+   "星期日",
+   "瓦尔特"
+  ],
+  "100602": [
+   "托帕&账账",
+   "爻光",
+   "真珠",
+   "知更鸟·晴歌",
+   "砂金·戏浪",
+   "翡翠"
+  ],
+  "100702": [
+   "丹恒·饮月",
+   "刃",
+   "景元",
+   "白露",
+   "镜流"
+  ],
+  "100802": [
+   "千冶·刃",
+   "卡芙卡",
+   "开拓者",
+   "流萤",
+   "银狼LV.999"
+  ],
+  "100902": [
+   "刻律德菈",
+   "符玄",
+   "缇宝",
+   "花火",
+   "藿藿"
+  ],
+  "101002": [
+   "大丽花",
+   "花火",
+   "长夜月",
+   "黄泉",
+   "黑天鹅"
+  ],
+  "101102": [
+   "乱破",
+   "希露瓦",
+   "火花",
+   "知更鸟"
+  ],
+  "101202": [
+   "万敌",
+   "昔涟",
+   "白厄",
+   "遐蝶"
+  ],
+  "200102": [
+   "三月七",
+   "不死途",
+   "托帕&账账",
+   "知更鸟",
+   "砂金",
+   "缇宝",
+   "飞霄"
+  ],
+  "200202": [
+   "卡芙卡",
+   "娜塔莎",
+   "希露瓦",
+   "桂乃芬",
+   "椒丘",
+   "海瑟音",
+   "黑天鹅"
+  ],
+  "200302": [
+   "千冶·刃",
+   "大黑塔",
+   "灵砂",
+   "瓦尔特",
+   "翡翠",
+   "赛飞儿",
+   "黄泉"
+  ],
+  "200402": [
+   "刻律德菈",
+   "寒鸦",
+   "星期日",
+   "白露",
+   "那刻夏",
+   "镜流",
+   "阿格莱雅"
+  ],
+  "200502": [
+   "乱破",
+   "大丽花",
+   "忘归人",
+   "波提欧",
+   "流萤",
+   "雪衣"
+  ],
+  "200602": [
+   "昔涟",
+   "景元",
+   "知更鸟·晴歌",
+   "遐蝶",
+   "长夜月",
+   "风堇"
+  ],
+  "200702": [
+   "星神★阿哈",
+   "火花",
+   "爻光",
+   "砂金·戏浪",
+   "花火",
+   "银狼LV.999"
+  ],
+  "200802": [
+   "万敌",
+   "云璃",
+   "克拉拉",
+   "刃",
+   "符玄"
+  ],
+  "200902": [
+   "姬子·启行",
+   "开拓者",
+   "知更鸟·晴歌",
+   "绯英",
+   "藿藿"
+  ],
+  "201002": [
+   "娜塔莎",
+   "灵砂",
+   "白露",
+   "罗刹",
+   "藿藿",
+   "风堇"
+  ],
+  "201102": [
+   "真珠",
+   "砂金",
+   "符玄"
+  ]
+ },
+ "emblems": [
+  {
+   "id": 355100102,
+   "name": "仙舟舰队星徽",
+   "traitId": 100102,
+   "trait": "仙舟舰队"
+  },
+  {
+   "id": 355100202,
+   "name": "奇兽花园星徽",
+   "traitId": 100202,
+   "trait": "奇兽花园"
+  },
+  {
+   "id": 355100302,
+   "name": "幻月游戏星徽",
+   "traitId": 100302,
+   "trait": "幻月游戏"
+  },
+  {
+   "id": 355100402,
+   "name": "星间旅人星徽",
+   "traitId": 100402,
+   "trait": "星间旅人"
+  },
+  {
+   "id": 355100502,
+   "name": "开拓银轨星徽",
+   "traitId": 100502,
+   "trait": "开拓银轨"
+  },
+  {
+   "id": 355100602,
+   "name": "千星商会星徽",
+   "traitId": 100602,
+   "trait": "千星商会"
+  },
+  {
+   "id": 355100802,
+   "name": "星核猎手星徽",
+   "traitId": 100802,
+   "trait": "星核猎手"
+  },
+  {
+   "id": 355100902,
+   "name": "小小巨人星徽",
+   "traitId": 100902,
+   "trait": "小小巨人"
+  },
+  {
+   "id": 355101002,
+   "name": "梦境交织星徽",
+   "traitId": 101002,
+   "trait": "梦境交织"
+  },
+  {
+   "id": 355101202,
+   "name": "黄金大饭店星徽",
+   "traitId": 101202,
+   "trait": "黄金大饭店"
+  },
+  {
+   "id": 355200102,
+   "name": "追击星徽",
+   "traitId": 200102,
+   "trait": "追击"
+  },
+  {
+   "id": 355200202,
+   "name": "持续伤害星徽",
+   "traitId": 200202,
+   "trait": "持续伤害"
+  },
+  {
+   "id": 355200302,
+   "name": "群攻星徽",
+   "traitId": 200302,
+   "trait": "群攻"
+  },
+  {
+   "id": 355200402,
+   "name": "连击星徽",
+   "traitId": 200402,
+   "trait": "连击"
+  },
+  {
+   "id": 355200502,
+   "name": "击破星徽",
+   "traitId": 200502,
+   "trait": "击破"
+  },
+  {
+   "id": 355200602,
+   "name": "召唤星徽",
+   "traitId": 200602,
+   "trait": "召唤"
+  },
+  {
+   "id": 355200702,
+   "name": "欢愉星徽",
+   "traitId": 200702,
+   "trait": "欢愉"
+  },
+  {
+   "id": 355200802,
+   "name": "反击星徽",
+   "traitId": 200802,
+   "trait": "反击"
+  },
+  {
+   "id": 355200902,
+   "name": "能量星徽",
+   "traitId": 200902,
+   "trait": "能量"
+  },
+  {
+   "id": 355201002,
+   "name": "治疗星徽",
+   "traitId": 201002,
+   "trait": "治疗"
+  },
+  {
+   "id": 355201102,
+   "name": "守护星徽",
+   "traitId": 201102,
+   "trait": "守护"
+  }
+ ],
+ "roles": [
+  {
+   "id": 100402,
+   "name": "瓦尔特",
+   "cost": 1,
+   "position": "flexible",
+   "traits": [
+    100502,
+    200302
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 111202,
+   "name": "托帕&账账",
+   "cost": 1,
+   "position": "flexible",
+   "traits": [
+    100602,
+    200102
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 120402,
+   "name": "景元",
+   "cost": 1,
+   "position": "flexible",
+   "traits": [
+    100702,
+    200602
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 121002,
+   "name": "桂乃芬",
+   "cost": 1,
+   "position": "flexible",
+   "traits": [
+    100102,
+    200202
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 122202,
+   "name": "灵砂",
+   "cost": 1,
+   "position": "flexible",
+   "traits": [
+    100102,
+    200302,
+    201002
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 122402,
+   "name": "三月七",
+   "cost": 1,
+   "position": "back",
+   "traits": [
+    100502,
+    200102
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 122502,
+   "name": "忘归人",
+   "cost": 1,
+   "position": "flexible",
+   "traits": [
+    100402,
+    200502
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 130702,
+   "name": "黑天鹅",
+   "cost": 1,
+   "position": "back",
+   "traits": [
+    101002,
+    200202
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 131502,
+   "name": "波提欧",
+   "cost": 1,
+   "position": "front",
+   "traits": [
+    100402,
+    200502
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 140502,
+   "name": "那刻夏",
+   "cost": 1,
+   "position": "front",
+   "traits": [
+    100202,
+    200402
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 141202,
+   "name": "刻律德菈",
+   "cost": 1,
+   "position": "back",
+   "traits": [
+    100902,
+    200402
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 141302,
+   "name": "长夜月",
+   "cost": 1,
+   "position": "flexible",
+   "traits": [
+    100202,
+    101002,
+    200602
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 150102,
+   "name": "火花",
+   "cost": 1,
+   "position": "flexible",
+   "traits": [
+    100302,
+    101102,
+    200702
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 150302,
+   "name": "真珠",
+   "cost": 1,
+   "position": "back",
+   "traits": [
+    100302,
+    100602,
+    201102
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 110502,
+   "name": "娜塔莎",
+   "cost": 2,
+   "position": "back",
+   "traits": [
+    100402,
+    200202,
+    201002
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 121102,
+   "name": "白露",
+   "cost": 2,
+   "position": "back",
+   "traits": [
+    100702,
+    200402,
+    201002
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 122102,
+   "name": "云璃",
+   "cost": 2,
+   "position": "flexible",
+   "traits": [
+    100102,
+    200802
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 130602,
+   "name": "花火",
+   "cost": 2,
+   "position": "front",
+   "traits": [
+    100902,
+    101002,
+    200702
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 130902,
+   "name": "知更鸟",
+   "cost": 2,
+   "position": "front",
+   "traits": [
+    101102,
+    200102
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 131002,
+   "name": "流萤",
+   "cost": 2,
+   "position": "front",
+   "traits": [
+    100802,
+    200502
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 131302,
+   "name": "星期日",
+   "cost": 2,
+   "position": "flexible",
+   "traits": [
+    100302,
+    100502,
+    200402
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 140102,
+   "name": "大黑塔",
+   "cost": 2,
+   "position": "front",
+   "traits": [
+    100402,
+    200302
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 140402,
+   "name": "万敌",
+   "cost": 2,
+   "position": "flexible",
+   "traits": [
+    100202,
+    101202,
+    200802
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 141002,
+   "name": "海瑟音",
+   "cost": 2,
+   "position": "flexible",
+   "traits": [
+    100202,
+    200202
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 150502,
+   "name": "绯英",
+   "cost": 2,
+   "position": "flexible",
+   "traits": [
+    100302,
+    200902
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 151202,
+   "name": "知更鸟·晴歌",
+   "cost": 2,
+   "position": "flexible",
+   "traits": [
+    100602,
+    200602,
+    200902
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 120302,
+   "name": "罗刹",
+   "cost": 3,
+   "position": "flexible",
+   "traits": [
+    100402,
+    201002
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 120802,
+   "name": "符玄",
+   "cost": 3,
+   "position": "back",
+   "traits": [
+    100902,
+    200802,
+    201102
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 121202,
+   "name": "镜流",
+   "cost": 3,
+   "position": "flexible",
+   "traits": [
+    100702,
+    200402
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 121802,
+   "name": "椒丘",
+   "cost": 3,
+   "position": "front",
+   "traits": [
+    100102,
+    200202
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 122002,
+   "name": "飞霄",
+   "cost": 3,
+   "position": "front",
+   "traits": [
+    100102,
+    200102
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 131702,
+   "name": "乱破",
+   "cost": 3,
+   "position": "back",
+   "traits": [
+    101102,
+    200502
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 132102,
+   "name": "大丽花",
+   "cost": 3,
+   "position": "flexible",
+   "traits": [
+    101002,
+    200502
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 140602,
+   "name": "赛飞儿",
+   "cost": 3,
+   "position": "back",
+   "traits": [
+    100202,
+    200302
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 140702,
+   "name": "遐蝶",
+   "cost": 3,
+   "position": "flexible",
+   "traits": [
+    101202,
+    200602
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 150202,
+   "name": "爻光",
+   "cost": 3,
+   "position": "back",
+   "traits": [
+    100602,
+    200702
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 150602,
+   "name": "银狼LV.999",
+   "cost": 3,
+   "position": "front",
+   "traits": [
+    100302,
+    100802,
+    200702
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 800902,
+   "name": "开拓者",
+   "cost": 3,
+   "position": "flexible",
+   "traits": [
+    100502,
+    100802,
+    200902
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 110302,
+   "name": "希露瓦",
+   "cost": 4,
+   "position": "front",
+   "traits": [
+    101102,
+    200202
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 120502,
+   "name": "刃",
+   "cost": 4,
+   "position": "flexible",
+   "traits": [
+    100702,
+    200802
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 121502,
+   "name": "寒鸦",
+   "cost": 4,
+   "position": "back",
+   "traits": [
+    100102,
+    200402
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 121702,
+   "name": "藿藿",
+   "cost": 4,
+   "position": "back",
+   "traits": [
+    100902,
+    200902,
+    201002
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 130402,
+   "name": "砂金",
+   "cost": 4,
+   "position": "flexible",
+   "traits": [
+    100402,
+    200102,
+    201102
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 130802,
+   "name": "黄泉",
+   "cost": 4,
+   "position": "front",
+   "traits": [
+    101002,
+    200302
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 140302,
+   "name": "缇宝",
+   "cost": 4,
+   "position": "flexible",
+   "traits": [
+    100902,
+    200102
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 140902,
+   "name": "风堇",
+   "cost": 4,
+   "position": "flexible",
+   "traits": [
+    100202,
+    200602,
+    201002
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 141502,
+   "name": "昔涟",
+   "cost": 4,
+   "position": "front",
+   "traits": [
+    101202,
+    200602
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 150702,
+   "name": "千冶·刃",
+   "cost": 4,
+   "position": "flexible",
+   "traits": [
+    100302,
+    100802,
+    200302
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 151002,
+   "name": "姬子·启行",
+   "cost": 4,
+   "position": "front",
+   "traits": [
+    100502,
+    200902
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 151112,
+   "name": "星神★阿哈",
+   "cost": 4,
+   "position": "front",
+   "traits": [
+    200702,
+    300602
+   ],
+   "note": "Inferred · 同身份的条件形态"
+  },
+  {
+   "id": 151302,
+   "name": "砂金·戏浪",
+   "cost": 4,
+   "position": "front",
+   "traits": [
+    100602,
+    200702
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 100502,
+   "name": "卡芙卡",
+   "cost": 5,
+   "position": "front",
+   "traits": [
+    100802,
+    200202
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 110702,
+   "name": "克拉拉",
+   "cost": 5,
+   "position": "flexible",
+   "traits": [
+    100402,
+    200802,
+    300502
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 121302,
+   "name": "丹恒·饮月",
+   "cost": 5,
+   "position": "front",
+   "traits": [
+    100502,
+    100702,
+    300102
+   ],
+   "note": "Inferred · 候选，须计双龙吟"
+  },
+  {
+   "id": 121402,
+   "name": "雪衣",
+   "cost": 5,
+   "position": "front",
+   "traits": [
+    100102,
+    200502
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 131402,
+   "name": "翡翠",
+   "cost": 5,
+   "position": "back",
+   "traits": [
+    100602,
+    200302,
+    300402
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 140202,
+   "name": "阿格莱雅",
+   "cost": 5,
+   "position": "front",
+   "traits": [
+    100202,
+    200402
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 140802,
+   "name": "白厄",
+   "cost": 5,
+   "position": "flexible",
+   "traits": [
+    101202,
+    300202
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 141402,
+   "name": "丹恒·腾荒",
+   "cost": 5,
+   "position": "back",
+   "traits": [
+    300102
+   ],
+   "note": "Unresolved · 招募与召唤关系"
+  },
+  {
+   "id": 150402,
+   "name": "不死途",
+   "cost": 5,
+   "position": "back",
+   "traits": [
+    100302,
+    200102,
+    300302
+   ],
+   "note": "Inferred · 常规候选"
+  },
+  {
+   "id": 151122,
+   "name": "星神★阿哈",
+   "cost": 5,
+   "position": "front",
+   "traits": [
+    200702,
+    300602
+   ],
+   "note": "Inferred · 同身份的条件形态"
+  },
+  {
+   "id": 151132,
+   "name": "星神★阿哈",
+   "cost": 5,
+   "position": "front",
+   "traits": [
+    200702,
+    300602
+   ],
+   "note": "Inferred · 同身份的条件形态"
+  },
+  {
+   "id": 604202,
+   "name": "帕姆王",
+   "cost": 5,
+   "position": "back",
+   "traits": [
+    100502
+   ],
+   "note": "Unresolved · 条件单位"
+  }
+ ],
+ "tasks": [
+  {
+   "id": 7300301,
+   "title": "激活4连击",
+   "traitId": 200402,
+   "bond": "连击",
+   "category": "流派",
+   "threshold": 4,
+   "kind": "tier",
+   "exact": false,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300302,
+   "title": "激活6连击",
+   "traitId": 200402,
+   "bond": "连击",
+   "category": "流派",
+   "threshold": 6,
+   "kind": "tier",
+   "exact": false,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300303,
+   "title": "投资大师及以上职级激活6连击",
+   "traitId": 200402,
+   "bond": "连击",
+   "category": "流派",
+   "threshold": 6,
+   "kind": "tier",
+   "exact": false,
+   "master": true,
+   "modes": [
+    1
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300304,
+   "title": "激活5追击",
+   "traitId": 200102,
+   "bond": "追击",
+   "category": "流派",
+   "threshold": 5,
+   "kind": "tier",
+   "exact": false,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300305,
+   "title": "激活7追击",
+   "traitId": 200102,
+   "bond": "追击",
+   "category": "流派",
+   "threshold": 7,
+   "kind": "tier",
+   "exact": false,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300306,
+   "title": "投资大师及以上职级激活7追击",
+   "traitId": 200102,
+   "bond": "追击",
+   "category": "流派",
+   "threshold": 7,
+   "kind": "tier",
+   "exact": false,
+   "master": true,
+   "modes": [
+    1
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300307,
+   "title": "激活5持续伤害",
+   "traitId": 200202,
+   "bond": "持续伤害",
+   "category": "流派",
+   "threshold": 5,
+   "kind": "tier",
+   "exact": false,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300308,
+   "title": "激活7持续伤害",
+   "traitId": 200202,
+   "bond": "持续伤害",
+   "category": "流派",
+   "threshold": 7,
+   "kind": "tier",
+   "exact": false,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300309,
+   "title": "投资大师及以上职级激活7持续伤害",
+   "traitId": 200202,
+   "bond": "持续伤害",
+   "category": "流派",
+   "threshold": 7,
+   "kind": "tier",
+   "exact": false,
+   "master": true,
+   "modes": [
+    1
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300310,
+   "title": "激活4群攻",
+   "traitId": 200302,
+   "bond": "群攻",
+   "category": "流派",
+   "threshold": 4,
+   "kind": "tier",
+   "exact": false,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300311,
+   "title": "激活6群攻",
+   "traitId": 200302,
+   "bond": "群攻",
+   "category": "流派",
+   "threshold": 6,
+   "kind": "tier",
+   "exact": false,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300312,
+   "title": "投资大师及以上职级激活6群攻",
+   "traitId": 200302,
+   "bond": "群攻",
+   "category": "流派",
+   "threshold": 6,
+   "kind": "tier",
+   "exact": false,
+   "master": true,
+   "modes": [
+    1
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300313,
+   "title": "激活4击破",
+   "traitId": 200502,
+   "bond": "击破",
+   "category": "流派",
+   "threshold": 4,
+   "kind": "tier",
+   "exact": false,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300314,
+   "title": "激活6击破",
+   "traitId": 200502,
+   "bond": "击破",
+   "category": "流派",
+   "threshold": 6,
+   "kind": "tier",
+   "exact": false,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300315,
+   "title": "投资大师及以上职级激活6击破",
+   "traitId": 200502,
+   "bond": "击破",
+   "category": "流派",
+   "threshold": 6,
+   "kind": "tier",
+   "exact": false,
+   "master": true,
+   "modes": [
+    1
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300316,
+   "title": "激活2召唤",
+   "traitId": 200602,
+   "bond": "召唤",
+   "category": "流派",
+   "threshold": 2,
+   "kind": "tier",
+   "exact": false,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300317,
+   "title": "激活4召唤",
+   "traitId": 200602,
+   "bond": "召唤",
+   "category": "流派",
+   "threshold": 4,
+   "kind": "tier",
+   "exact": false,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300318,
+   "title": "投资大师及以上职级激活4召唤",
+   "traitId": 200602,
+   "bond": "召唤",
+   "category": "流派",
+   "threshold": 4,
+   "kind": "tier",
+   "exact": false,
+   "master": true,
+   "modes": [
+    1
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300319,
+   "title": "激活5欢愉",
+   "traitId": 200702,
+   "bond": "欢愉",
+   "category": "流派",
+   "threshold": 5,
+   "kind": "tier",
+   "exact": false,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300320,
+   "title": "激活6欢愉",
+   "traitId": 200702,
+   "bond": "欢愉",
+   "category": "流派",
+   "threshold": 6,
+   "kind": "tier",
+   "exact": false,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300321,
+   "title": "投资大师及以上职级激活6欢愉",
+   "traitId": 200702,
+   "bond": "欢愉",
+   "category": "流派",
+   "threshold": 6,
+   "kind": "tier",
+   "exact": false,
+   "master": true,
+   "modes": [
+    1
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300322,
+   "title": "激活2反击",
+   "traitId": 200802,
+   "bond": "反击",
+   "category": "流派",
+   "threshold": 2,
+   "kind": "tier",
+   "exact": false,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300323,
+   "title": "激活4反击",
+   "traitId": 200802,
+   "bond": "反击",
+   "category": "流派",
+   "threshold": 4,
+   "kind": "tier",
+   "exact": false,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300324,
+   "title": "投资大师及以上职级激活4反击",
+   "traitId": 200802,
+   "bond": "反击",
+   "category": "流派",
+   "threshold": 4,
+   "kind": "tier",
+   "exact": false,
+   "master": true,
+   "modes": [
+    1
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300325,
+   "title": "激活2能量",
+   "traitId": 200902,
+   "bond": "能量",
+   "category": "流派",
+   "threshold": 2,
+   "kind": "tier",
+   "exact": false,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300326,
+   "title": "激活4能量",
+   "traitId": 200902,
+   "bond": "能量",
+   "category": "流派",
+   "threshold": 4,
+   "kind": "tier",
+   "exact": false,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300327,
+   "title": "投资大师及以上职级激活4能量",
+   "traitId": 200902,
+   "bond": "能量",
+   "category": "流派",
+   "threshold": 4,
+   "kind": "tier",
+   "exact": false,
+   "master": true,
+   "modes": [
+    1
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300328,
+   "title": "激活4治疗",
+   "traitId": 201002,
+   "bond": "治疗",
+   "category": "流派",
+   "threshold": 4,
+   "kind": "tier",
+   "exact": false,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300329,
+   "title": "激活6治疗",
+   "traitId": 201002,
+   "bond": "治疗",
+   "category": "流派",
+   "threshold": 6,
+   "kind": "tier",
+   "exact": false,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300330,
+   "title": "投资大师及以上职级激活6治疗",
+   "traitId": 201002,
+   "bond": "治疗",
+   "category": "流派",
+   "threshold": 6,
+   "kind": "tier",
+   "exact": false,
+   "master": true,
+   "modes": [
+    1
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300331,
+   "title": "激活3守护",
+   "traitId": 201102,
+   "bond": "守护",
+   "category": "流派",
+   "threshold": 3,
+   "kind": "tier",
+   "exact": false,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300332,
+   "title": "投资大师及以上职级激活3守护",
+   "traitId": 201102,
+   "bond": "守护",
+   "category": "流派",
+   "threshold": 3,
+   "kind": "tier",
+   "exact": false,
+   "master": true,
+   "modes": [
+    1
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300333,
+   "title": "激活4仙舟舰队",
+   "traitId": 100102,
+   "bond": "仙舟舰队",
+   "category": "阵营",
+   "threshold": 4,
+   "kind": "tier",
+   "exact": false,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300334,
+   "title": "激活6仙舟舰队",
+   "traitId": 100102,
+   "bond": "仙舟舰队",
+   "category": "阵营",
+   "threshold": 6,
+   "kind": "tier",
+   "exact": false,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300335,
+   "title": "投资大师及以上职级激活6仙舟舰队",
+   "traitId": 100102,
+   "bond": "仙舟舰队",
+   "category": "阵营",
+   "threshold": 6,
+   "kind": "tier",
+   "exact": false,
+   "master": true,
+   "modes": [
+    1
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300336,
+   "title": "激活5奇兽花园",
+   "traitId": 100202,
+   "bond": "奇兽花园",
+   "category": "阵营",
+   "threshold": 5,
+   "kind": "tier",
+   "exact": false,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300337,
+   "title": "激活7奇兽花园",
+   "traitId": 100202,
+   "bond": "奇兽花园",
+   "category": "阵营",
+   "threshold": 7,
+   "kind": "tier",
+   "exact": false,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300338,
+   "title": "投资大师及以上职级激活7奇兽花园",
+   "traitId": 100202,
+   "bond": "奇兽花园",
+   "category": "阵营",
+   "threshold": 7,
+   "kind": "tier",
+   "exact": false,
+   "master": true,
+   "modes": [
+    1
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300339,
+   "title": "激活5幻月游戏",
+   "traitId": 100302,
+   "bond": "幻月游戏",
+   "category": "阵营",
+   "threshold": 5,
+   "kind": "tier",
+   "exact": false,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300340,
+   "title": "激活7幻月游戏",
+   "traitId": 100302,
+   "bond": "幻月游戏",
+   "category": "阵营",
+   "threshold": 7,
+   "kind": "tier",
+   "exact": false,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300341,
+   "title": "投资大师及以上职级激活7幻月游戏",
+   "traitId": 100302,
+   "bond": "幻月游戏",
+   "category": "阵营",
+   "threshold": 7,
+   "kind": "tier",
+   "exact": false,
+   "master": true,
+   "modes": [
+    1
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300342,
+   "title": "激活4星间旅人",
+   "traitId": 100402,
+   "bond": "星间旅人",
+   "category": "阵营",
+   "threshold": 4,
+   "kind": "tier",
+   "exact": false,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300343,
+   "title": "激活6星间旅人",
+   "traitId": 100402,
+   "bond": "星间旅人",
+   "category": "阵营",
+   "threshold": 6,
+   "kind": "tier",
+   "exact": false,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300344,
+   "title": "投资大师及以上职级激活6星间旅人",
+   "traitId": 100402,
+   "bond": "星间旅人",
+   "category": "阵营",
+   "threshold": 6,
+   "kind": "tier",
+   "exact": false,
+   "master": true,
+   "modes": [
+    1
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300345,
+   "title": "激活4开拓银轨",
+   "traitId": 100502,
+   "bond": "开拓银轨",
+   "category": "阵营",
+   "threshold": 4,
+   "kind": "tier",
+   "exact": false,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300346,
+   "title": "激活6开拓银轨",
+   "traitId": 100502,
+   "bond": "开拓银轨",
+   "category": "阵营",
+   "threshold": 6,
+   "kind": "tier",
+   "exact": false,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300347,
+   "title": "投资大师及以上职级激活6开拓银轨",
+   "traitId": 100502,
+   "bond": "开拓银轨",
+   "category": "阵营",
+   "threshold": 6,
+   "kind": "tier",
+   "exact": false,
+   "master": true,
+   "modes": [
+    1
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300348,
+   "title": "激活3云上五骁",
+   "traitId": 100702,
+   "bond": "云上五骁",
+   "category": "阵营",
+   "threshold": 3,
+   "kind": "tier",
+   "exact": false,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300349,
+   "title": "激活5云上五骁",
+   "traitId": 100702,
+   "bond": "云上五骁",
+   "category": "阵营",
+   "threshold": 5,
+   "kind": "tier",
+   "exact": false,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300350,
+   "title": "投资大师及以上职级激活5云上五骁",
+   "traitId": 100702,
+   "bond": "云上五骁",
+   "category": "阵营",
+   "threshold": 5,
+   "kind": "tier",
+   "exact": false,
+   "master": true,
+   "modes": [
+    1
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300351,
+   "title": "激活3星核猎手",
+   "traitId": 100802,
+   "bond": "星核猎手",
+   "category": "阵营",
+   "threshold": 3,
+   "kind": "tier",
+   "exact": false,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300352,
+   "title": "激活5星核猎手",
+   "traitId": 100802,
+   "bond": "星核猎手",
+   "category": "阵营",
+   "threshold": 5,
+   "kind": "tier",
+   "exact": false,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300353,
+   "title": "投资大师及以上职级激活5星核猎手",
+   "traitId": 100802,
+   "bond": "星核猎手",
+   "category": "阵营",
+   "threshold": 5,
+   "kind": "tier",
+   "exact": false,
+   "master": true,
+   "modes": [
+    1
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300354,
+   "title": "激活3小小巨人",
+   "traitId": 100902,
+   "bond": "小小巨人",
+   "category": "阵营",
+   "threshold": 3,
+   "kind": "tier",
+   "exact": false,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300355,
+   "title": "激活5小小巨人",
+   "traitId": 100902,
+   "bond": "小小巨人",
+   "category": "阵营",
+   "threshold": 5,
+   "kind": "tier",
+   "exact": false,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300356,
+   "title": "投资大师及以上职级激活5小小巨人",
+   "traitId": 100902,
+   "bond": "小小巨人",
+   "category": "阵营",
+   "threshold": 5,
+   "kind": "tier",
+   "exact": false,
+   "master": true,
+   "modes": [
+    1
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300357,
+   "title": "激活2梦境交织",
+   "traitId": 101002,
+   "bond": "梦境交织",
+   "category": "阵营",
+   "threshold": 2,
+   "kind": "tier",
+   "exact": false,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300358,
+   "title": "激活4梦境交织",
+   "traitId": 101002,
+   "bond": "梦境交织",
+   "category": "阵营",
+   "threshold": 4,
+   "kind": "tier",
+   "exact": false,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300359,
+   "title": "投资大师及以上职级激活4梦境交织",
+   "traitId": 101002,
+   "bond": "梦境交织",
+   "category": "阵营",
+   "threshold": 4,
+   "kind": "tier",
+   "exact": false,
+   "master": true,
+   "modes": [
+    1
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300360,
+   "title": "激活4少女乐队",
+   "traitId": 101102,
+   "bond": "少女乐队",
+   "category": "阵营",
+   "threshold": 4,
+   "kind": "tier",
+   "exact": true,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300361,
+   "title": "投资大师及以上职级激活4少女乐队",
+   "traitId": 101102,
+   "bond": "少女乐队",
+   "category": "阵营",
+   "threshold": 4,
+   "kind": "tier",
+   "exact": true,
+   "master": true,
+   "modes": [
+    1
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300362,
+   "title": "激活3黄金大饭店",
+   "traitId": 101202,
+   "bond": "黄金大饭店",
+   "category": "阵营",
+   "threshold": 3,
+   "kind": "tier",
+   "exact": false,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300363,
+   "title": "激活4黄金大饭店",
+   "traitId": 101202,
+   "bond": "黄金大饭店",
+   "category": "阵营",
+   "threshold": 4,
+   "kind": "tier",
+   "exact": false,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300364,
+   "title": "投资大师及以上职级激活4黄金大饭店",
+   "traitId": 101202,
+   "bond": "黄金大饭店",
+   "category": "阵营",
+   "threshold": 4,
+   "kind": "tier",
+   "exact": false,
+   "master": true,
+   "modes": [
+    1
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300365,
+   "title": "激活【2三星】千星商会",
+   "traitId": 100602,
+   "bond": "千星商会",
+   "category": "阵营",
+   "threshold": 2,
+   "kind": "three_star",
+   "exact": false,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300366,
+   "title": "激活【4三星】千星商会",
+   "traitId": 100602,
+   "bond": "千星商会",
+   "category": "阵营",
+   "threshold": 4,
+   "kind": "three_star",
+   "exact": false,
+   "master": false,
+   "modes": [
+    1,
+    2
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  },
+  {
+   "id": 7300367,
+   "title": "投资大师及以上职级激活【4三星】千星商会",
+   "traitId": 100602,
+   "bond": "千星商会",
+   "category": "阵营",
+   "threshold": 4,
+   "kind": "three_star",
+   "exact": false,
+   "master": true,
+   "modes": [
+    1
+   ],
+   "requiresVictory": true,
+   "jade": 20,
+   "ascensionPoints": 200,
+   "source": "https://github.com/Oereor/HSR-Game-Tools/blob/main/docs/investigations/currency-wars-season-2/tasks.md"
+  }
+ ]
+}

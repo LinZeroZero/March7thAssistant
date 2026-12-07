@@ -13689,3 +13689,31 @@ msgstr "遊戲自動登入介面長時間未完成，請在裝置螢幕上檢查
 #: module/game/adb_sdk.py:215
 msgid "游戏弹出未自动关闭的登录或系统窗口，请在设备屏幕上处理后重试"
 msgstr "遊戲彈出未自動關閉的登入或系統視窗，請在裝置螢幕上處理後重試"
+
+#: app/content/tasks/currencywars.py:87
+msgid "启用「羁绊链路」全收集（实验）"
+msgstr "啟用「羈絆鏈路」全收集（實驗）"
+
+#: app/content/tasks/currencywars.py:88
+msgid "循环运行时按 67 项链路任务自动换阵容；大师任务需要先在标准博弈把职级提升到投资大师"
+msgstr "循環執行時依 67 項鏈路任務自動切換陣容；大師任務需要先在標準博弈把職級提升到投資大師"
+
+#: module/search/setting_text.py:91
+msgid "启用「羁绊链路」全收集模式：循环运行货币战争并按链路任务自动换阵容，全部完成后自动停止"
+msgstr "啟用「羈絆鏈路」全收集模式：循環執行貨幣戰爭並依鏈路任務自動切換陣容，全部完成後自動停止"
+
+#: module/search/setting_text.py:92
+msgid "羁绊链路模式下每局最多上阵人数，通常保持 9（前台 4 + 后台 5）"
+msgstr "羈絆鏈路模式下每局最多上陣人數，通常保持 9（前台 4 + 後台 5）"
+
+#: module/search/setting_text.py:93
+msgid "单个羁绊任务失败后的最大重试次数，用尽后跳过并在结束时汇总"
+msgstr "單一羈絆任務失敗後的最大重試次數，用盡後跳過並在結束時彙總"
+
+#: module/search/setting_text.py:94
+msgid "允许为羁绊任务临时购买丹恒·饮月、白厄、星神★阿哈等特殊角色"
+msgstr "允許為羈絆任務臨時購買丹恆·飲月、白厄、星神★阿哈等特殊角色"
+
+#: module/search/setting_text.py:95
+msgid "开拓者显示名，用于开拓银轨/星核猎手任务；留空时沿用上面的开拓者名称"
+msgstr "開拓者顯示名，用於開拓銀軌/星核獵手任務；留空時沿用上面的開拓者名稱"

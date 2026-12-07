@@ -82,6 +82,13 @@ def build(host):
         "currencywars_fast_mode",
         parent=host.card_parent,
     )
+    host.currencywarsBondChainCard = SwitchSettingCard1(
+        UiIcon.LIST,
+        tr('启用「羁绊链路」全收集（实验）'),
+        tr('循环运行时按 67 项链路任务自动换阵容；大师任务需要先在标准博弈把职级提升到投资大师'),
+        "currencywars_bond_chain_enable",
+        parent=host.card_parent,
+    )
     host.currencywarsTimeLimitCard = SpinBoxSettingCard1(
         "currencywars_time_limit",
         UiIcon.TIMER,

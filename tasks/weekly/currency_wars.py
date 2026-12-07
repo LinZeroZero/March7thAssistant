@@ -23,11 +23,12 @@ from tasks.base.base import Base
 from tasks.base.list_drag import drag_list
 from tasks.base.task_steps import FATAL_GAME_ERRORS, GameRecoveryError
 from tasks.weekly import currency_wars_strategy as strategy
+from tasks.weekly import currency_wars_bond as bond
+from tasks.weekly import currency_wars_ui as ui
 from tasks.weekly.currency_wars_equipment import (
     A820_CORE_GEAR, A820_GUIDE_LOADOUT, BASIC, BLUE_DIAMOND, DREAM_EMBLEM, EquipmentOption, a820_inventory_options, a820_reforge_target,
     a820_reward_score, equipment_order,
 )
-from tasks.weekly import currency_wars_ui as ui
 from tasks.weekly.currency_wars_ui import Page
 from tasks.weekly.weekly_reward import claim_weekly_reward
 from utils.date import Date
@@ -309,6 +310,15 @@ class CurrencyWars:
         self.configured_strategy = None
         self.default_strategy = False
         self.lineup = None
+        # 羁绊链路全收集模式（tasks/weekly/currency_wars_bond.py）：由 start() 按配置开启。
+        self.bond_mode = False
+        self.bond_chain = None
+        self.bond_target = None
+        self.bond_restore_specials = None
+        self.last_rank_tier = None
+        self.campaign_complete = False
+        self.campaign_blocked = False
+        self.bond_rank_ready = False
         self.last_board = None
         self.last_result_stage = None
         self.slot_cache = {}
@@ -832,8 +842,112 @@ class CurrencyWars:
                          on_timeout=self._recover_homepage_entry)
         return self._expect(lambda f: f.page == Page.HOME, 10, "未识别到「货币战争·入画奇航」首页")
 
+    def _bond_rank_step(self, frame, point, rank_page):
+        """按一次职级步进，并以敌人难度变化确认已经生效。"""
+        before = getattr(frame, "enemy_rank", None)
+        self._tap(frame, point, hold=RANK_CLICK_HOLD)
+        if before is None:
+            time.sleep(1.2)
+            updated = self._wait(lambda f: rank_page(f) and f.rank_tier is not None, 6)
+            if updated is None:
+                raise CurrencyWarsReadTimeout("职级调整后未回到职级页")
+            return updated
+        previous = None
+        end = time.monotonic() + 8
+        while time.monotonic() < end:
+            updated = self._observe()
+            if not rank_page(updated):
+                previous = None
+                time.sleep(0.2)
+                continue
+            now = getattr(updated, "enemy_rank", None)
+            if now is not None and now != before and now == previous:
+                return updated
+            previous = now
+            time.sleep(0.2)
+        raise CurrencyWarsReadTimeout("职级调整后未确认敌人难度变化")
+
+    def _select_bond_master_rank(self, frame):
+        """羁绊链路固定选「投资大师 A6-1」：满足大师任务的最低职级，难度最低、最稳。
+
+        先从最高职级往下调整：职级高于投资大师时逐档降级；到投资大师后继续降，
+        当降级跨到紫金时再升一档，即回到投资大师第 1 档。敌人难度读不到时沿用当前职级。
+        """
+
+        def rank_page(f):
+            return f.page == Page.RANK and f.rank_mode == self.mode
+
+        if getattr(frame, "rank_tier", None) == bond.MASTER_RANK and self.bond_rank_ready:
+            return frame
+        if not rank_page(frame):
+            try:
+                frame = self._expect(rank_page, 8, "未确认同模式的职级页")
+            except CurrencyWarsRecoverable as error:
+                log.warning(f"未确认职级页，羁绊链路沿用当前职级：{error}")
+                self.bond_rank_ready = True
+                return self.frame or frame
+        if frame.find("返回最高职级", area=ui.RANK_RETURN):
+            previous = False
+
+            def at_highest(f):
+                nonlocal previous
+                candidate = rank_page(f) and not f.find("返回最高职级", area=ui.RANK_RETURN)
+                settled = candidate and previous
+                previous = candidate
+                return settled
+
+            try:
+                frame = self._click_to(
+                    frame, lambda f: ui.point(f.find("返回最高职级", area=ui.RANK_RETURN)) if rank_page(f) else None,
+                    at_highest, "未确认回到最高职级",
+                )
+            except CurrencyWarsRecoverable as error:
+                log.warning(f"回落最高职级失败，按当前职级继续调整：{error}")
+        if frame.rank_tier is None:
+            log.warning("职级页未识别到当前职级，羁绊链路沿用当前职级")
+            self.bond_rank_ready = True
+            return frame
+        if frame.rank_tier < bond.MASTER_RANK:
+            log.warning(f"当前最高职级为「{bond.RANK_NAMES[frame.rank_tier]}」，不足投资大师；"
+                        "先完成普通任务，再用「冲职级」预设提升职级")
+            self.bond_rank_ready = True
+            return frame
+        if frame.find("返回最高职级", area=ui.RANK_RETURN) is None and getattr(frame, "enemy_rank", None) is None:
+            log.warning("敌人难度暂未识别，无法确认投资大师 A6-1，沿用当前职级")
+            self.bond_rank_ready = True
+            return frame
+        try:
+            for _ in range(72):
+                tier = frame.rank_tier
+                if tier is None:
+                    raise CurrencyWarsReadTimeout("职级页未识别到当前职级")
+                if tier > bond.MASTER_RANK:
+                    frame = self._bond_rank_step(frame, ui.RANK_STEP_DOWN, rank_page)
+                    continue
+                if tier < bond.MASTER_RANK:
+                    frame = self._bond_rank_step(frame, ui.RANK_STEP_UP, rank_page)
+                    continue
+                probe = self._bond_rank_step(frame, ui.RANK_STEP_DOWN, rank_page)
+                if getattr(probe, "rank_tier", None) == bond.MASTER_RANK - 1:
+                    frame = self._bond_rank_step(probe, ui.RANK_STEP_UP, rank_page)
+                    self.bond_rank_ready = True
+                    log.info(f"羁绊链路已选择「投资大师 A6-1」（敌人难度 {getattr(frame, 'enemy_rank', None)}）")
+                    return frame
+                frame = probe
+        except CurrencyWarsRecoverable as error:
+            # 职级页调整失败不阻断任务：沿用当前职级继续（投资大师及以上同样满足任务要求）。
+            log.warning(f"职级页自动调整到投资大师 A6-1 未完成，沿用当前职级：{error}")
+            self.bond_rank_ready = True
+            latest = self.frame or frame
+            return latest
+        log.warning("职级页调整次数用尽，沿用当前职级继续")
+        self.bond_rank_ready = True
+        return self.frame or frame
+
     def _select_rank(self, frame, difficulty=None):
         difficulty = difficulty or cfg.currencywars_rank_difficulty
+        if difficulty == "bond_master":
+            return self._select_bond_master_rank(frame)
         promotion_cap = difficulty == strategy.PROMOTION_CAP_DIFFICULTY and self.mode == "overclock"
 
         def rank_page(f):
@@ -1303,7 +1417,7 @@ class CurrencyWars:
             if frame.page != Page.RANK:
                 raise CurrencyWarsUnavailable("旧对局结算后仍有未完成进度，保留当前现场")
         try:
-            frame = self._select_rank(frame)
+            frame = self._select_rank(frame, "bond_master" if self.bond_mode else None)
         except CurrencyWarsTerminalError:
             raise
         except Exception as error:
@@ -1312,6 +1426,9 @@ class CurrencyWars:
                 raise
             log.warning(f"职级调整未完成，沿用当前选择继续开局：{error}")
             frame = current
+        if self.bond_mode:
+            self.last_rank_tier = getattr(frame, "rank_tier", None)
+            self._bond_chain_follow_rank()
 
         def start_button(f):
             if f.page == Page.RANK and f.rank_mode == self.mode:
@@ -1362,6 +1479,8 @@ class CurrencyWars:
                 if frame.page == Page.RANK and (resume or frame.rank_mode not in (None, self.mode)):
                     frame = self._go_back(frame, Page.MODES)
                 return self._launch(frame, resume)
+            except bond.CampaignStopped:
+                raise
             except CurrencyWarsTerminalError:
                 raise
             except Exception as error:
@@ -1378,6 +1497,8 @@ class CurrencyWars:
 
     def _on_match_result(self, frame):
         """记录游戏整局胜败画面。"""
+        if self.bond_mode:
+            self._bond_chain_record()
 
     def _accept_recovered_match(self, frame):
         self._record_match_result(frame)
@@ -6736,6 +6857,8 @@ class CurrencyWars:
                     if self.configured_strategy is not None:
                         self._set_strategy_for_mode(self.mode)
                     self._inmatch_guide_pending = self._inmatch_guide_enabled()
+                    if self.bond_mode:
+                        self._bond_chain_reapply()
                     log.info("内部重开新局，已恢复配置阵容并重新挂起推荐攻略读取")
         finally:
             self.in_match = False
@@ -7173,6 +7296,155 @@ class CurrencyWars:
         self.equipment_focus = strategy.EQUIPMENT_FOCUS.get(selected)
         return selected
 
+    # ── 羁绊链路全收集模式 ──────────────────────────────────────────
+    def _bond_chain_enabled(self, *, weekly=False, resume=False, loop=False):
+        """羁绊链路只跟随「循环运行」；日常周积分、运行一次与中途接管都不参与。"""
+        if weekly or resume or not loop:
+            return False
+        return bool(cfg.get_value("currencywars_bond_chain_enable", False))
+
+    def _bond_chain_config(self):
+        capacity = int(cfg.get_value("currencywars_bond_chain_capacity", bond.CAPACITY) or bond.CAPACITY)
+        if capacity < 7:
+            raise CurrencyWarsError("羁绊链路模式至少需要 7 人口（前台 4 + 后台 5 中实际可上场 7 人）")
+        trailblazer = str(cfg.get_value("currencywars_bond_chain_trailblazer_name", "") or "").strip()
+        if not trailblazer:
+            # 沿用账号里已有的开拓者显示名配置（部分任务需要上阵开拓者）。
+            trailblazer = str(cfg.get_value("currencywars_remembrance_trailblazer_name", "") or "").strip()
+        return {
+            "trailblazer": trailblazer,
+            "capacity": min(capacity, bond.CAPACITY),
+            "max_attempts": int(cfg.get_value("currencywars_bond_chain_max_attempts", 3) or 3),
+        }
+
+    def _bond_chain_stop(self, reason):
+        """羁绊链路没有可执行目标或重试用尽：正常收尾并汇总，不按程序错误退出。"""
+        campaign = self.bond_chain
+        self.campaign_blocked = True
+        if campaign is None:
+            log.warning(f"羁绊链路已停止：{reason}")
+            return
+        summary = campaign.progress.summary()
+        remaining = [task for task in campaign.data.tasks if not campaign.progress.is_done(task)]
+        names = "、".join(sorted({task.bond for task in remaining}))
+        message = (f"羁绊链路已停止：{reason}；已完成 {summary['done']}/{summary['total']} 项、"
+                   f"{summary['jade']}/{summary['targetJade']} 星琼")
+        if remaining:
+            message += f"；剩余羁绊：{names}"
+        log.warning(message)
+        self._notify(message, NotificationLevel.ALL, self.screenshot)
+
+    def _bond_chain_begin(self):
+        """加载进度并选第一局目标。返回 ok / complete / pending_rank / blocked:<原因>。"""
+        try:
+            data = bond.load_data()
+            options = self._bond_chain_config()
+            campaign = bond.Campaign(
+                data,
+                bond.Progress(data),
+                trailblazer=options["trailblazer"],
+                capacity=options["capacity"],
+                max_attempts=options["max_attempts"],
+            )
+        except CurrencyWarsTerminalError:
+            raise
+        except (OSError, ValueError, RuntimeError) as error:
+            raise CurrencyWarsUnavailable(f"羁绊链路数据或配置错误，已停止：{error}") from error
+        self.bond_chain = campaign
+        log.info(campaign.describe_progress())
+        target = campaign.select(None)
+        if target is None:
+            if campaign.progress.summary()["done"] >= len(campaign.data.tasks):
+                return "complete"
+            if campaign.waiting_for_rank():
+                log.info("羁绊链路：剩余任务需要先读取当前职级，进入对局前会重新选目标")
+                return "pending_rank"
+            return "blocked:" + campaign.blocked_reason(None)
+        self._bond_chain_apply(target)
+        return "ok"
+
+    def _bond_chain_apply(self, target):
+        """把目标换成当前阵容，并只在本局临时放行需要的特殊角色。"""
+        try:
+            lineup = bond.build_lineup(self.bond_chain.data, target, capacity=self.bond_chain.capacity)
+        except (OSError, ValueError, RuntimeError) as error:
+            raise CurrencyWarsUnavailable(f"羁绊链路目标无法构造阵容：{target.label}（{error}）") from error
+        if lineup is None:
+            raise CurrencyWarsUnavailable(f"羁绊链路目标无法构造阵容：{target.label}")
+        if self.bond_restore_specials is not None:
+            self.bond_restore_specials()
+            self.bond_restore_specials = None
+        self.bond_target = target
+        self.lineup = lineup
+        self.default_strategy = False
+        self.equipment_focus = None
+        self._inmatch_guide_pending = False
+        if bool(cfg.get_value("currencywars_bond_chain_allow_special", True)):
+            self.bond_restore_specials = bond.unlock_specials(target)
+        log.info(f"羁绊链路本局目标：{target.describe(self.bond_chain.data)}"
+                 f"（{len(target.task_ids)} 项任务）")
+
+    def _bond_chain_follow_rank(self):
+        """读到职级后重新挑目标：职级达到投资大师时把大师任务并进同一局。"""
+        campaign = self.bond_chain
+        if campaign is None:
+            return
+        current = self.bond_target
+        prefer = campaign.current.traits[0] if campaign.current is not None else None
+        target = campaign.select(self.last_rank_tier, prefer_trait=prefer)
+        if target is None:
+            raise bond.CampaignStopped(campaign.blocked_reason(self.last_rank_tier))
+        if current is None or target.task_ids != current.task_ids:
+            self._bond_chain_apply(target)
+
+    def _bond_chain_reapply(self):
+        """内部重开局后重新套用当前目标阵容（引擎会恢复配置阵容）。"""
+        if self.bond_chain is None or self.bond_target is None:
+            return
+        self._bond_chain_apply(self.bond_target)
+
+    @staticmethod
+    def _bond_chain_units(board):
+        """取上阵（前台 + 后台）角色与星级，用于结算核对。"""
+        units = []
+        for slot in getattr(board, "slots", ()) or ():
+            if slot.zone in ("front", "back") and slot.unit is not None:
+                units.append((slot.unit.name, int(slot.unit.stars or 1)))
+        return tuple(units)
+
+    def _bond_chain_record(self):
+        """按通关结算时的上阵阵容核对任务，写入进度并输出汇总。"""
+        campaign = self.bond_chain
+        if campaign is None:
+            return
+        if not self._start_match_sent:
+            # 接管/续局不是本工具点开的对局，不记羁绊进度。
+            if self.bond_restore_specials is not None:
+                self.bond_restore_specials()
+                self.bond_restore_specials = None
+            log.info("羁绊链路：接管的对局不记进度")
+            return
+        units = self._bond_chain_units(self.last_board)
+        record = campaign.record(
+            win=self.result is True,
+            units=units,
+            rank_tier=self.last_rank_tier,
+            mode=self.mode,
+        )
+        if self.bond_restore_specials is not None:
+            self.bond_restore_specials()
+            self.bond_restore_specials = None
+        if record.win and record.verified:
+            log.info(f"羁绊链路本局完成 {len(record.completed)} 项（+{record.jade_gained} 星琼），"
+                     f"累计 {record.done}/{record.total} 项、{record.jade}/{record.total_jade} 星琼")
+        elif record.win:
+            log.warning("本局已胜利，但未能读取上阵阵容，按待重试处理")
+        else:
+            log.info("本局未获胜，继续重试当前目标")
+        if campaign.finished:
+            self.campaign_complete = True
+            log.info("羁绊链路：67 项任务已全部完成（1340 星琼）")
+
     def start(self, *, weekly=False, resume=False, loop=False):
         """开始或接管一局，或在同一个总时限内处理本周积分奖励。循环入口跨调用保留局号。"""
         configured = cfg.get_value("currencywars_strategy", strategy.DEFAULT_STRATEGY)
@@ -7197,6 +7469,12 @@ class CurrencyWars:
         self.configured_strategy = selected
         active_strategy = self._set_strategy_for_mode(mode)
         log.hr(f"准备货币战争·入画奇航 ({active_strategy})", "0")
+        self.bond_mode = self._bond_chain_enabled(weekly=weekly, resume=resume, loop=loop)
+        if self.bond_mode and mode != "normal":
+            # 「投资大师及以上」的大师任务只认标准博弈；超频博弈不计入。
+            mode = "normal"
+            self._set_strategy_for_mode(mode)
+            log.warning("羁绊链路模式固定使用标准博弈，已忽略配置中的超频博弈")
         started = time.monotonic()
         limit = task_limit_seconds(cfg.get_value("currencywars_time_limit"))
         self.deadline = None if limit is None else started + limit
@@ -7210,6 +7488,20 @@ class CurrencyWars:
         matches = 0
         claimed = False
         try:
+            # 放在 try 内：选目标/构造阵容失败时也会走 finally 恢复临时放行的特殊角色。
+            if self.bond_mode:
+                status = self._bond_chain_begin()
+                if status == "complete":
+                    self.campaign_complete = True
+                    log.info("羁绊链路：67 项任务（1340 星琼）已全部完成，无需再对局")
+                    return True
+                if status.startswith("blocked:"):
+                    self._bond_chain_stop(status[len("blocked:"):])
+                    return True
+                if status == "pending_rank":
+                    # 只剩大师任务：先进入职级页，_launch 读到职级后再选目标。
+                    self.bond_target = None
+                    self.lineup = None
             with screenshot_retry_timeout(CAPTURE_SECONDS):
                 frame = self._observe()
                 if (resume and self.lineup and self.lineup.a820
@@ -7238,6 +7530,8 @@ class CurrencyWars:
                         self.mode = mode
                         self.mode_confirmed = False
                         self._set_strategy_for_mode(mode)
+                        if self.bond_mode:
+                            self._bond_chain_reapply()
                     took_over = self._can_take_over(frame, resume=resume)
                     if took_over:
                         if self.lineup and self.lineup.a820 and not self.mode_confirmed:
@@ -7267,7 +7561,11 @@ class CurrencyWars:
                     # 用 _start_match_sent 而非 took_over：从首页/模式菜单恢复 1-1 存档时
                     # took_over 还是 False，但 _enter_with_recovery 走的是 _resume_saved_match，
                     # 只有真点「开始对局」才会置 _start_match_sent=True。
-                    self._inmatch_guide_pending = self._inmatch_guide_enabled() and self._start_match_sent
+                    self._inmatch_guide_pending = (
+                        not self.bond_mode
+                        and self._inmatch_guide_enabled()
+                        and self._start_match_sent
+                    )
                     frame = self._play_with_restarts(frame)
                     if self.result is None:
                         log.warning("已离开对局，整局胜负仍待核对")
@@ -7293,6 +7591,9 @@ class CurrencyWars:
                         self.screenshot,
                     )
                 return success
+        except bond.CampaignStopped as exc:
+            self._bond_chain_stop(str(exc))
+            return True
         except CurrencyWarsTerminalError as exc:
             log.warning(f"货币战争本次运行结束：{exc}")
             exc.screenshot = self._save_failure()
@@ -7304,6 +7605,9 @@ class CurrencyWars:
             self._save_failure()
             return False
         finally:
+            if self.bond_restore_specials is not None:
+                self.bond_restore_specials()
+                self.bond_restore_specials = None
             log.info(f"货币战争已尝试 {matches} 局，耗时 {time.monotonic() - started:.0f} 秒")
             self.deadline = None
             self.frame = None
