@@ -168,6 +168,10 @@ SETTINGS = (
         ('currencywars_investment_priority',)),
     _plan('currencywarsUnfinishedMatchCard', '未完成对局', 'currencywars', 'strategy', ('currencywars_unfinished_match',)),
     _plan('currencywarsFastModeCard', '启用速通模式', 'currencywars', 'advanced', ('currencywars_fast_mode',)),
+    _plan('currencywarsBondChainCard', '启用「羁绊链路」全收集（实验）', 'currencywars', 'advanced',
+          ('currencywars_bond_chain_enable', 'currencywars_bond_chain_capacity',
+           'currencywars_bond_chain_max_attempts', 'currencywars_bond_chain_allow_special',
+           'currencywars_bond_chain_trailblazer_name')),
     _plan('currencywarsTimeLimitCard', '总时限', 'currencywars', 'advanced', ('currencywars_time_limit',)),
 
     # 差分宇宙
