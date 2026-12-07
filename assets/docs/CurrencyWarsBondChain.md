@@ -43,7 +43,8 @@
 - 每局开局前如果职级页不在 A6-1，工具会自动调整（先回最高职级再逐档降级，首次会多花一点时间）；
   敌人难度读不到时沿用当前职级。已经停在投资大师时不会再点击。
 - 账号最高职级不足「投资大师」时：工具先完成 44 项普通任务；只剩 23 项大师任务时会正常结束循环并提示。
-  用任务页的「冲职级」预设刷到投资大师后，再次「循环运行」即可补齐大师任务（该预设不受羁绊模式影响）。
+  用任务页的「冲职级」预设（选「运行一次」执行）刷到投资大师后，再次「循环运行」即可补齐大师任务。
+  注意：「冲职级」预设本身不会进入羁绊模式，但预设执行完后如果直接点「循环运行」，仍会按羁绊模式的标准博弈/A6-1 运行。
 - 职级名与读取方式见 `tasks/weekly/currency_wars_ui.py` 的 `RANK_NAMES` / `rank_tier`。
 
 ## 配置项
@@ -51,7 +52,7 @@
 | 键 | 默认 | 说明 |
 | --- | --- | --- |
 | `currencywars_bond_chain_enable` | `false` | 总开关；只对「循环运行」生效，日常周积分路径不受影响 |
-| `currencywars_bond_chain_capacity` | `9` | 每局最多上阵人数；前台 4 + 后台 5 |
+| `currencywars_bond_chain_capacity` | `9` | 每局最多上阵人数（前台 4 + 后台 5，至少 7、最多 9；低于 7 会自动报错停止） |
 | `currencywars_bond_chain_max_attempts` | `3` | 单个任务失败重试上限，用尽后跳过并在结束时汇总 |
 | `currencywars_bond_chain_allow_special` | `true` | 允许为羁绊任务临时购买丹恒·饮月、白厄、星神★阿哈（见下） |
 | `currencywars_bond_chain_trailblazer_name` | `""` | 开拓者显示名；留空时沿用 `currencywars_remembrance_trailblazer_name` |

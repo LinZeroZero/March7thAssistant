@@ -251,7 +251,7 @@ currencywars_strategy: default # 货币战争策略，可选默认（default，�
 currencywars_investment_priority: strategy # 投资环境和投资策略的选择优先级。默认阵容固定图鉴优先。其余阵容的 "strategy" 按阵容策略选，"catalog" 优先未收录项。
 currencywars_remembrance_trailblazer_name: "" # 开拓者在游戏内的实际显示名字，由玩家自定义
 currencywars_bond_chain_enable: false # 启用「羁绊链路」全收集模式（实验）：只在「货币战争-循环运行」里生效，按 67 项链路任务自动切换阵容（固定标准博弈、投资大师 A6-1），全部完成后自动停止；不参与周积分/刷晋升点/冲职级等预设。
-currencywars_bond_chain_capacity: 9 # 羁绊链路模式下每局最多上阵人数（前台 4 + 后台 5），通常保持 9。
+currencywars_bond_chain_capacity: 9 # 羁绊链路模式下每局最多上阵人数（前台 4 + 后台 5，至少 7、最多 9），通常保持 9。
 currencywars_bond_chain_max_attempts: 3 # 单个羁绊任务失败后的最大重试次数，用尽后跳过并在结束时汇总。
 currencywars_bond_chain_allow_special: true # 允许为羁绊任务临时购买丹恒·饮月、白厄、星神★阿哈等特殊角色（云上五骁、黄金大饭店、欢愉任务需要）。
 currencywars_bond_chain_trailblazer_name: "" # 开拓者显示名（如「星」）；留空时沿用 currencywars_remembrance_trailblazer_name。开拓银轨、星核猎手任务需要。
